@@ -6,6 +6,7 @@ Daily life-lesson video factory.
   python main.py --no-upload     # make videos, don't post
   python main.py --only 1        # just the first item of today's plan
   python main.py --only -1       # just one Short
+  python main.py --now           # post right away (ignore posting_times_ist)
 """
 import argparse
 import datetime as dt
@@ -65,6 +66,7 @@ def main():
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--no-upload", action="store_true")
     ap.add_argument("--only", type=int, default=0)
+    ap.add_argument("--now", action="store_true")
     a = ap.parse_args()
 
     cfg = yaml.safe_load(open(os.path.join(ROOT, "config.yaml")))
@@ -84,7 +86,7 @@ def main():
     failures = 0
 
     for n, (kind, i) in enumerate(jobs):
-        when = publish_time(today, times[n % len(times)])
+        when = None if a.now else publish_time(today, times[n % len(times)])
         topic = long_topics[i % len(long_topics)] if kind == "long" else short_topics[i % len(short_topics)]
         name = f"{n + 1}_{kind}"
         wd = os.path.join(out_root, name)

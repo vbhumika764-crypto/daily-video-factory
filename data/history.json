@@ -1,1 +1,22 @@
-[]
+[
+ {
+  "date": "2026-12-19",
+  "lang": "hi",
+  "format": "video",
+  "type": "story:funny",
+  "title": "गोलू का अनोखा रास्ता",
+  "topic": "crossing the road only with a grown-up",
+  "hooks": [],
+  "seconds": 593
+ },
+ {
+  "date": "2026-12-19",
+  "lang": "hi",
+  "format": "short",
+  "type": "mini:funny",
+  "title": "गोलू का जादुई पौधा",
+  "topic": "planting a tree",
+  "hooks": [],
+  "seconds": 62
+ }
+]

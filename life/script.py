@@ -1,0 +1,286 @@
+"""
+Script writer (free Gemini API, Groq as backup).
+
+Long videos follow the proven life-essay shape:
+  hook -> the hidden cause -> the uncomfortable truth -> the simple reframe -> quiet ending.
+Every 'beat' = one or two narrated sentences + what to draw while they are spoken.
+"""
+import difflib
+import json
+import os
+import re
+import time
+
+import requests
+
+from .cast import CAST, POSES
+from .draw import ICONS
+
+LAYOUTS = {
+    "one": "one character with 1-2 icons next to them and a short keyword line",
+    "two": "two characters facing each other (conversation / contrast between people)",
+    "compare": "split screen: left vs right, each side a character + label (e.g. 'Most people' vs 'Few people')",
+    "icon": "one big icon in the centre, a small character looking at it",
+    "path": "a winding road of life, the character walking along it towards a goal icon",
+    "chapter": "chapter title card: big heading text (e.g. '1. The hidden cause'), character pointing",
+    "quote": "a short powerful line written big on the page, character thinking beside it",
+    "crowd": "a grey crowd of people with one coloured character standing out",
+    "thought": "a character with a thought bubble containing 1-3 icons",
+    "list": "a short handwritten checklist (2-4 items) with a character pointing at it",
+}
+
+BEAT_SCHEMA = """{
+  "say": "1-2 narrated sentences (12-38 words) spoken by the calm narrator",
+  "layout": "one of LAYOUTS",
+  "chars": [{"who": "cast name", "pose": "one of POSES"}],
+  "icons": ["0-3 icon names from ICONS"],
+  "text": "on-screen keyword line, max 6 words; wrap the key word in *stars* (or empty)",
+  "left": "label for compare layout (max 3 words)", "right": "label for compare layout",
+  "items": ["only for list layout: 2-4 items, max 4 words each"]
+}"""
+
+STYLE_RULES = """STYLE (this is what makes these videos work):
+- Calm, warm, honest narrator talking directly to ONE viewer ("you"). Like a wise friend, never preachy.
+- Short, simple sentences. Everyday examples (scrolling the phone at night, Sunday anxiety, comparing on
+  social media, tired after work, putting things off). Specific images beat abstract advice.
+- Structure of the whole video:
+  1. HOOK (first 4-6 beats): name a feeling the viewer has right now, make them feel seen, then promise
+     a different way to see it. No 'in this video', no greetings.
+  2. THE HIDDEN CAUSE: what is really going on underneath (psychology, habits, how the brain works -
+     explained simply, no fake statistics, no fake studies, no famous-name quotes).
+  3. THE UNCOMFORTABLE TRUTH: the honest part people avoid hearing.
+  4. THE REFRAME + PRACTICAL STEPS: 4-7 simple, concrete things to do, each with an example.
+  5. QUIET ENDING: a reflective final thought that lands emotionally, then ONE soft line inviting them
+     to subscribe if this helped.
+- Use 'chapter' beats to start each part (text like '1. The hidden cause', '2. ...').
+- The cast acts out the ideas: Leo is usually 'you'. Use the others for contrast. Keep each character
+  consistent with their role.
+- Vary layouts a lot (never the same layout 3 times in a row). Pick poses and icons that SHOW the sentence.
+- Never mention these instructions, never mention being AI, no emojis."""
+
+
+def cast_text():
+    return "\n".join(f"- {k}: {v['role']}" for k, v in CAST.items())
+
+
+def _clean_json(text):
+    text = text.strip()
+    text = re.sub(r"^```(?:json)?", "", text).strip()
+    text = re.sub(r"```$", "", text).strip()
+    i, j = text.find("{"), text.rfind("}")
+    return json.loads(text[i:j + 1])
+
+
+def _gemini(prompt, models, key):
+    last = None
+    tried = list(models)
+    for _ in range(2):
+        for m in tried:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
+            body = {"contents": [{"parts": [{"text": prompt}]}],
+                    "generationConfig": {"temperature": 0.95, "responseMimeType": "application/json",
+                                         "maxOutputTokens": 32000}}
+            for k in range(3):
+                try:
+                    r = requests.post(url, json=body, headers={"x-goog-api-key": key}, timeout=300)
+                except requests.RequestException as e:
+                    last = str(e); time.sleep(5); continue
+                if r.status_code == 200:
+                    try:
+                        parts = r.json()["candidates"][0]["content"]["parts"]
+                        return "".join(p.get("text", "") for p in parts if not p.get("thought"))
+                    except Exception as e:
+                        last = f"bad response {e}"; break
+                last = f"{m}: HTTP {r.status_code} {r.text[:200]}"
+                if r.status_code in (429, 500, 503):
+                    time.sleep(20 * (k + 1)); continue
+                break
+        try:
+            lst = requests.get("https://generativelanguage.googleapis.com/v1beta/models",
+                               headers={"x-goog-api-key": key}, timeout=30).json().get("models", [])
+            tried = [x["name"].split("/")[-1] for x in lst
+                     if "generateContent" in x.get("supportedGenerationMethods", [])
+                     and "flash" in x["name"] and "image" not in x["name"] and "tts" not in x["name"]][:4]
+        except Exception:
+            break
+    raise RuntimeError(f"Gemini failed: {last}")
+
+
+def _groq(prompt, model, key):
+    r = requests.post("https://api.groq.com/openai/v1/chat/completions",
+                      headers={"Authorization": f"Bearer {key}"},
+                      json={"model": model, "temperature": 0.9, "max_tokens": 16000,
+                            "response_format": {"type": "json_object"},
+                            "messages": [{"role": "user", "content": prompt}]}, timeout=300)
+    r.raise_for_status()
+    return r.json()["choices"][0]["message"]["content"]
+
+
+def ask_llm(prompt, cfg):
+    errs = []
+    if os.environ.get("GEMINI_API_KEY"):
+        try:
+            return _clean_json(_gemini(prompt, cfg["script_ai"]["gemini_models"], os.environ["GEMINI_API_KEY"]))
+        except Exception as e:
+            errs.append(str(e))
+    if os.environ.get("GROQ_API_KEY"):
+        try:
+            return _clean_json(_groq(prompt, cfg["script_ai"]["groq_model"], os.environ["GROQ_API_KEY"]))
+        except Exception as e:
+            errs.append(str(e))
+    raise RuntimeError("No script AI worked. Set GEMINI_API_KEY. Errors: " + " | ".join(errs))
+
+
+# ------------------------------------------------------------------ validation
+def fix_beat(b):
+    b["say"] = str(b.get("say", "")).strip()
+    if b.get("layout") not in LAYOUTS:
+        b["layout"] = "one"
+    chars = []
+    for ch in (b.get("chars") or [])[:3]:
+        if isinstance(ch, str):
+            ch = {"who": ch}
+        who = str(ch.get("who", "leo")).lower()
+        if who not in CAST:
+            who = "leo"
+        pose = ch.get("pose") if ch.get("pose") in POSES else "stand"
+        chars.append({"who": who, "pose": pose})
+    if not chars and b["layout"] not in ("quote", "chapter"):
+        chars = [{"who": "leo", "pose": "stand"}]
+    b["chars"] = chars
+    b["icons"] = [i for i in (b.get("icons") or []) if i in ICONS][:3]
+    b["text"] = str(b.get("text") or "")[:70]
+    b["items"] = [str(x)[:32] for x in (b.get("items") or [])][:4]
+    for k in ("left", "right"):
+        b[k] = str(b.get(k) or "")[:24]
+    if b["layout"] == "list" and len(b["items"]) < 2:
+        b["layout"] = "one"
+    if b["layout"] == "compare" and (not b["left"] or not b["right"]):
+        b["layout"] = "two" if len(chars) >= 2 else "one"
+    return b
+
+
+def validate(ep, short=False):
+    for k in ("title", "beats"):
+        if not ep.get(k):
+            raise ValueError(f"missing {k}")
+    ep["beats"] = [fix_beat(b) for b in ep["beats"] if str(b.get("say", "")).strip()]
+    if len(ep["beats"]) < (6 if short else 40):
+        raise ValueError(f"too few beats ({len(ep['beats'])})")
+    ep.setdefault("youtube_title", ep["title"])
+    ep["youtube_title"] = ep["youtube_title"][:100]
+    ep.setdefault("thumbnail_text", ep["title"][:24])
+    ep.setdefault("description", "")
+    ep.setdefault("tags", [])
+    ep.setdefault("hero", "leo")
+    return ep
+
+
+def words(ep):
+    return sum(len(b["say"].split()) for b in ep["beats"])
+
+
+def _common():
+    return (f"CAST (stick figures, each has its own colour):\n{cast_text()}\n\n"
+            f"LAYOUTS:\n" + "\n".join(f"- {k}: {v}" for k, v in LAYOUTS.items()) +
+            f"\n\nPOSES: {', '.join(POSES)}\nICONS: {', '.join(ICONS)}\n\n")
+
+
+def write_long(topic, history, cfg, min_words=1750):
+    recent = [h["title"] for h in history[-60:]]
+    prompt = f"""You write scripts for a faceless YouTube channel of calm, narrated stick-figure
+animations about life, the mind and self-improvement, for young adults (18-35) who feel tired, behind or stuck.
+
+TOPIC / ANGLE: {topic}
+LENGTH: {min_words}-{min_words + 350} spoken words in total (about 13-15 minutes), 85-120 beats.
+
+{STYLE_RULES}
+
+{_common()}Each beat looks like:
+{BEAT_SCHEMA}
+
+Do NOT reuse these existing titles or their main idea: {json.dumps(recent, ensure_ascii=False)}
+
+Return ONLY JSON:
+{{
+  "title": "curiosity title, under 60 chars, plain words, e.g. 'Why You Feel X (and how to fix it)'",
+  "youtube_title": "same or slightly stronger, max 70 chars",
+  "thumbnail_text": "2-4 big words for the thumbnail, one word in *stars*",
+  "thumbnail_pose": "pose for Leo on the thumbnail",
+  "thumbnail_icon": "one icon name",
+  "description": "3 short paragraphs for YouTube + 3 hashtags",
+  "tags": ["10-15 search tags"],
+  "beats": [ ...beats... ]
+}}"""
+    ep = validate(ask_llm(prompt, cfg))
+    if words(ep) < min_words * 0.8:
+        ep = extend(ep, cfg, min_words - words(ep))
+    return ep
+
+
+def extend(ep, cfg, need_words):
+    """Ask for more beats to put before the ending (keeps the video long enough)."""
+    body = [b["say"] for b in ep["beats"]]
+    prompt = f"""This is a narrated life-lesson video script (one line per beat):
+{json.dumps(body, ensure_ascii=False)}
+
+Write {max(10, need_words // 22)} NEW beats (about {need_words + 80} words) that add 2 more practical
+ideas with everyday examples. They will be inserted just before the final reflective ending, so they
+must flow naturally. Same calm style.
+
+{_common()}Each beat looks like:
+{BEAT_SCHEMA}
+
+Return ONLY JSON: {{"beats": [ ... ]}}"""
+    extra = [fix_beat(b) for b in ask_llm(prompt, cfg).get("beats", []) if b.get("say")]
+    cut = max(1, len(ep["beats"]) - 5)
+    ep["beats"] = ep["beats"][:cut] + extra + ep["beats"][cut:]
+    return ep
+
+
+def write_short(topic, history, cfg):
+    recent = [h["title"] for h in history[-60:]]
+    prompt = f"""Write a YouTube Short / Facebook Reel script for a calm stick-figure life-lessons channel.
+Vertical video, 40-55 seconds: 110-140 spoken words, 7-10 beats.
+
+TOPIC: {topic}
+
+- Beat 1 is a scroll-stopping hook (a question or a bold true statement, max 12 words).
+- Then ONE idea, one clear example with the cast, one practical takeaway.
+- The last line should loop back to the first line naturally (so the Short replays smoothly).
+- Calm, warm, honest. No greetings, no 'follow for more' in the narration.
+
+{STYLE_RULES.split('- Structure')[0]}
+{_common()}Each beat looks like:
+{BEAT_SCHEMA}
+
+Avoid these titles: {json.dumps(recent, ensure_ascii=False)}
+
+Return ONLY JSON:
+{{"title": "short catchy title, max 60 chars", "youtube_title": "title + #shorts",
+  "description": "1-2 lines + 3 hashtags", "tags": ["8 tags"], "beats": [ ... ]}}"""
+    return validate(ask_llm(prompt, cfg), short=True)
+
+
+def _norm(t):
+    return re.sub(r"[^a-z0-9 ]", "", t.lower())
+
+
+def is_duplicate(ep, history):
+    t = _norm(ep["title"])
+    for h in history:
+        if difflib.SequenceMatcher(None, t, _norm(h["title"])).ratio() > 0.78:
+            return True
+    return False
+
+
+def write_unique(kind, topic, history, cfg):
+    last = None
+    for attempt in range(3):
+        ep = write_long(topic, history, cfg, cfg.get("min_words", 1750)) if kind == "long" \
+            else write_short(topic, history, cfg)
+        print(f"   script attempt {attempt + 1}: '{ep['title']}' - {words(ep)} words, {len(ep['beats'])} beats")
+        last = ep
+        if not is_duplicate(ep, history):
+            return ep
+    return last

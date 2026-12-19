@@ -20,6 +20,7 @@ import yaml
 from life import script as S
 from life import topics as T
 from life.render import render, thumbnail, plan
+from life.thumb_v import thumbnail_vertical
 from life.voice import synthesize
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -110,10 +111,11 @@ def main():
             mp4 = os.path.join(wd, "video.mp4")
             secs = render(ep, cfg, wd, mp4, vertical=vertical, seed=hash(ep["title"]) % 1000,
                           max_seconds=cfg.get("short_max_seconds", 58) if vertical else None)
-            thumb = None
-            if not vertical:
-                thumb = os.path.join(wd, "thumbnail.jpg")
-                thumbnail(ep, thumb)
+            thumb = os.path.join(wd, "thumbnail.jpg")
+            try:
+                (thumbnail_vertical if vertical else thumbnail)(ep, thumb)
+            except Exception as e:
+                print("   thumbnail failed:", str(e)[:200]); thumb = None
             json.dump(ep, open(os.path.join(wd, "script.json"), "w"), ensure_ascii=False, indent=1)
             meta = meta_for(ep, vertical)
             with open(os.path.join(wd, "upload_info.txt"), "w") as f:
@@ -125,7 +127,7 @@ def main():
                     try:
                         from factory import publish_facebook as FB
                         if vertical:
-                            FB.upload_reel(mp4, meta["fb_title"] + "\n\n" + meta["description_full"], when, cfg)
+                            FB.upload_reel(mp4, meta["fb_title"] + "\n\n" + meta["description_full"], when, cfg, thumb)
                         else:
                             FB.upload(mp4, thumb, meta, when, cfg)
                     except Exception as e:

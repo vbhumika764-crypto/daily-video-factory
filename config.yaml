@@ -6,9 +6,9 @@ min_video_seconds: 600          # a long video is never shorter than 10 minutes
 short_max_seconds: 58
 
 # posting times (India time), one per item: the 4 long videos first, then the 4 Shorts.
-# The run starts at 16:30, so "16:30" (or any time already passed) = post as soon as it is ready.
-# To spread posts out, write later times instead, e.g. ["17:30","19:00","20:30","22:00","18:15","19:45","21:15","22:45"].
-posting_times_ist: ["16:30", "16:30", "16:30", "16:30", "16:30", "16:30", "16:30", "16:30"]
+# The run starts at 16:30; each post waits on Facebook until its time. Spread out = more reach.
+# Long videos: 18:15, 19:45, 21:15, 22:45   Shorts: 17:30, 19:00, 20:30, 22:00
+posting_times_ist: ["18:15", "19:45", "21:15", "22:45", "17:30", "19:00", "20:30", "22:00"]
 
 # ---------------------------------------------------------------- look & sound
 captions: true

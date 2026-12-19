@@ -1,0 +1,233 @@
+{
+ "title": "गोलू और जादुई दाँत-ब्रश",
+ "moral": "रोज़ सुबह और रात को दाँत साफ़ करो, तो दाँत चमकेंगे!",
+ "theme": "brushing teeth",
+ "youtube_title": "गोलू और जादुई दाँत-ब्रश 🪥 | Golu Aur Dost | Hindi Kahani | Moral Stories for Kids",
+ "description": "गोलू को मीठे लड्डू बहुत पसंद हैं, पर दाँत साफ़ करना बिलकुल नहीं! फिर एक दिन उसके दाँत में दर्द होता है। क्या मिष्टी, टोटो और दादी गोलू को अच्छी आदत सिखा पाएँगे? बच्चों के लिए मज़ेदार कहानी।\n#HindiKahani #CartoonForKids #MoralStories #GoluAurDost #BacchonKiKahani",
+ "tags": [
+  "hindi kahani",
+  "cartoon in hindi",
+  "moral stories for kids",
+  "golu aur dost",
+  "बच्चों की कहानी",
+  "हिंदी कहानियाँ",
+  "brushing teeth song",
+  "good habits for kids"
+ ],
+ "thumbnail_text": "दाँत में दर्द!",
+ "hero": "golu",
+ "scenes": [
+  {
+   "location": "home",
+   "time": "day",
+   "weather": "clear",
+   "mood": "funny",
+   "characters": [
+    "golu",
+    "mishti"
+   ],
+   "props": [
+    "cake"
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "खुशीपुर में आज गोलू का बड़ा ही मज़ेदार दिन था। मेज़ पर रखे थे ढेर सारे मीठे लड्डू और एक बड़ा सा केक!",
+     "emotion": "happy",
+     "action": "idle"
+    },
+    {
+     "speaker": "golu",
+     "text": "वाह! लड्डू! केक! आज तो मैं सब खा जाऊँगा! गोलू है ना!",
+     "emotion": "laughing",
+     "action": "jump"
+    },
+    {
+     "speaker": "mishti",
+     "text": "गोलू, इतना मीठा खाओगे तो दाँत साफ़ करना मत भूलना!",
+     "emotion": "neutral",
+     "action": "point"
+    },
+    {
+     "speaker": "golu",
+     "text": "दाँत साफ़ करना? उफ़्फ़! वो तो बहुत बोरिंग है मिष्टी। मैं कल कर लूँगा।",
+     "emotion": "thinking",
+     "action": "idle"
+    },
+    {
+     "speaker": "mishti",
+     "text": "कल नहीं गोलू, रोज़ सुबह और रात को। नहीं तो दाँतों में कीड़े लग जाते हैं।",
+     "emotion": "surprised",
+     "action": "wave"
+    },
+    {
+     "speaker": "narrator",
+     "text": "पर गोलू ने एक नहीं सुनी। उसने लड्डू खाए, केक खाया, और फिर बिना ब्रश किए सो गया।",
+     "emotion": "neutral",
+     "action": "idle"
+    }
+   ]
+  },
+  {
+   "location": "bedroom",
+   "time": "night",
+   "weather": "clear",
+   "mood": "night",
+   "characters": [
+    "golu",
+    "toto"
+   ],
+   "props": [
+    "toothbrush"
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "आधी रात को अचानक गोलू की नींद खुल गई।",
+     "emotion": "surprised",
+     "action": "idle"
+    },
+    {
+     "speaker": "golu",
+     "text": "ओह! आह! मेरा दाँत! मेरे दाँत में बहुत दर्द हो रहा है!",
+     "emotion": "sad",
+     "action": "shake"
+    },
+    {
+     "speaker": "toto",
+     "text": "क्या हुआ क्या हुआ? गोलू क्यों रो रहा है, रो रहा है?",
+     "emotion": "surprised",
+     "action": "jump"
+    },
+    {
+     "speaker": "golu",
+     "text": "टोटो, मैंने दाँत साफ़ नहीं किए थे, और अब दर्द हो रहा है।",
+     "emotion": "sad",
+     "action": "idle"
+    },
+    {
+     "speaker": "toto",
+     "text": "चलो चलो! दादी के पास चलो! दादी सब जानती हैं, सब जानती हैं!",
+     "emotion": "happy",
+     "action": "wave"
+    }
+   ]
+  },
+  {
+   "location": "village",
+   "time": "day",
+   "weather": "clear",
+   "mood": "calm",
+   "characters": [
+    "golu",
+    "mishti",
+    "toto",
+    "dadi"
+   ],
+   "props": [
+    "toothbrush"
+   ],
+   "lines": [
+    {
+     "speaker": "dadi",
+     "text": "अरे मेरे प्यारे गोलू, घबराओ मत बेटा। दादी के पास इसका इलाज है।",
+     "emotion": "happy",
+     "action": "wave"
+    },
+    {
+     "speaker": "dadi",
+     "text": "मीठा खाने के बाद दाँतों पर छोटे छोटे कीटाणु आ जाते हैं। ब्रश करने से वो भाग जाते हैं।",
+     "emotion": "thinking",
+     "action": "point"
+    },
+    {
+     "speaker": "mishti",
+     "text": "मेरे पास एक आइडिया है! चलो ब्रश करते हुए एक गाना गाते हैं!",
+     "emotion": "laughing",
+     "action": "jump"
+    },
+    {
+     "speaker": "toto",
+     "text": "ब्रश ब्रश, ऊपर नीचे! ब्रश ब्रश, गोल गोल! चमके दाँत, चमके दाँत!",
+     "emotion": "laughing",
+     "action": "dance"
+    },
+    {
+     "speaker": "golu",
+     "text": "ब्रश ब्रश, ऊपर नीचे! अरे वाह, ये तो सच में मज़ेदार है!",
+     "emotion": "laughing",
+     "action": "dance"
+    },
+    {
+     "speaker": "narrator",
+     "text": "उस दिन से गोलू रोज़ सुबह और रात को गाना गाते हुए दाँत साफ़ करने लगा। और उसके दाँत मोतियों जैसे चमकने लगे!",
+     "emotion": "happy",
+     "action": "idle"
+    }
+   ]
+  }
+ ],
+ "quiz_intro": "बच्चो, कहानी कैसी लगी? अब बताओ, किसने ध्यान से सुनी कहानी? तैयार हो?",
+ "quiz": [
+  {
+   "question": "गोलू को क्या खाना पसंद था?",
+   "answer": "मीठे लड्डू और केक!",
+   "answered_by": "mishti"
+  },
+  {
+   "question": "गोलू को रात में क्या हुआ?",
+   "answer": "उसके दाँत में दर्द हुआ!",
+   "answered_by": "golu"
+  },
+  {
+   "question": "दाँत दिन में कितनी बार साफ़ करने चाहिए?",
+   "answer": "दो बार! सुबह और रात को, सुबह और रात को!",
+   "answered_by": "toto"
+  }
+ ],
+ "moral_line": "शाबाश बच्चो! याद रखना, रोज़ सुबह और रात को दाँत साफ़ करो, तो दाँत हमेशा चमकेंगे और कभी दर्द नहीं होगा।",
+ "outro_line": "आपको आज की कहानी कैसी लगी? लाल बटन दबाकर सब्सक्राइब करो, और कल फिर आना गोलू और दोस्तों की नई कहानी के लिए! बाय बाय!",
+ "short": {
+  "title": "गोलू के दाँत में दर्द! 🦷 #shorts",
+  "hook_text": "दाँत में दर्द!",
+  "scene": {
+   "location": "bedroom",
+   "time": "night",
+   "weather": "clear",
+   "mood": "funny",
+   "characters": [
+    "golu",
+    "toto"
+   ],
+   "props": [
+    "toothbrush"
+   ],
+   "lines": [
+    {
+     "speaker": "golu",
+     "text": "ओह! आह! मेरा दाँत! मेरे दाँत में बहुत दर्द हो रहा है!",
+     "emotion": "sad",
+     "action": "shake"
+    },
+    {
+     "speaker": "toto",
+     "text": "क्या हुआ क्या हुआ? गोलू ने ब्रश नहीं किया, ब्रश नहीं किया?",
+     "emotion": "surprised",
+     "action": "jump"
+    },
+    {
+     "speaker": "golu",
+     "text": "मैंने लड्डू खाए, केक खाया, और बिना ब्रश किए सो गया।",
+     "emotion": "sad",
+     "action": "idle"
+    },
+    {
+     "speaker": "toto",
+     "text": "अब गोलू का क्या होगा? पूरी कहानी देखो हमारे चैनल पर!",
+     "emotion": "laughing",
+     "action": "wave"
+    }
+   ]
+  }
+ }
+}

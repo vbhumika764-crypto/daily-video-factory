@@ -1,0 +1,75 @@
+{
+ "type": "mini",
+ "title": "The Ghost in Golu's Room",
+ "theme": "being brave",
+ "moral": "Be brave and check before you get scared!",
+ "youtube_title": "A GHOST in Golu's Room?! 👻 | Golu & Friends #Shorts",
+ "description": "Something white is moving in Golu's room at night... Is it a ghost? A funny spooky story for kids.\n#SpookyStory #KidsStories #Shorts #GoluAndFriends #Halloween",
+ "tags": [
+  "spooky story for kids",
+  "kids stories",
+  "funny ghost story",
+  "shorts"
+ ],
+ "hook_text": "A GHOST?!",
+ "hero": "golu",
+ "scenes": [
+  {
+   "location": "bedroom",
+   "time": "night",
+   "weather": "clear",
+   "mood": "spooky",
+   "characters": [
+    "golu",
+    "toto",
+    "moti"
+   ],
+   "props": [],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "It was a dark, quiet night in Khushipur. Creak, creak, went the door.",
+     "emotion": "neutral",
+     "action": "idle"
+    },
+    {
+     "speaker": "toto",
+     "text": "Golu bhaiya! Look look! A white ghost! Whooo whooo!",
+     "emotion": "scared",
+     "action": "shake"
+    },
+    {
+     "speaker": "golu",
+     "text": "G g g ghost? Don't be scared, Toto. Golu is here. Hold my hand.",
+     "emotion": "scared",
+     "action": "shake"
+    },
+    {
+     "speaker": "narrator",
+     "text": "The white ghost wiggled and wobbled. Can you guess who it really is?",
+     "emotion": "thinking",
+     "action": "idle",
+     "ask_viewer": true
+    },
+    {
+     "speaker": "moti",
+     "text": "Bhow bhow!",
+     "emotion": "happy",
+     "action": "jump"
+    },
+    {
+     "speaker": "golu",
+     "text": "Ha ha ha! It is Moti, wrapped in Dadi's white bedsheet!",
+     "emotion": "laughing",
+     "action": "point"
+    },
+    {
+     "speaker": "toto",
+     "text": "Silly Moti! We were brave, brave! Now let's all go to sleep.",
+     "emotion": "laughing",
+     "action": "dance"
+    }
+   ]
+  }
+ ]
+}

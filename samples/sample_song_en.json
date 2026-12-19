@@ -1,0 +1,119 @@
+{
+ "type": "song",
+ "title": "Brush Brush Song",
+ "theme": "brushing teeth",
+ "moral": "Brush your teeth every morning and every night!",
+ "youtube_title": "Brush Brush Song 🪥 | Golu & Friends | Kids Songs & Nursery Rhymes",
+ "description": "Golu doesn't want to brush his teeth... until his friends make it a song! Sing along with Golu, Mishti, Toto and Dadi and learn to brush every morning and night.\n#KidsSongs #NurseryRhymes #BrushingSong #GoluAndFriends #GoodHabits",
+ "tags": [
+  "kids songs",
+  "nursery rhymes",
+  "brush your teeth song",
+  "good habits song",
+  "golu and friends",
+  "songs for kids",
+  "toddler songs"
+ ],
+ "thumbnail_text": "BRUSH BRUSH!",
+ "hero": "golu",
+ "scenes": [
+  {
+   "location": "bedroom",
+   "time": "day",
+   "weather": "clear",
+   "mood": "funny",
+   "characters": [
+    "golu",
+    "mishti",
+    "toto"
+   ],
+   "props": [
+    "toothbrush"
+   ],
+   "lines": [
+    {
+     "speaker": "narrator",
+     "text": "Good morning, Khushipur! The sun is up, and it is time to brush our teeth. But where is Golu?",
+     "emotion": "happy",
+     "action": "idle"
+    },
+    {
+     "speaker": "golu",
+     "text": "Brushing is so boring! I want to play with my ball instead!",
+     "emotion": "angry",
+     "action": "shake"
+    },
+    {
+     "speaker": "mishti",
+     "text": "But Golu, if we don't brush, tiny germs will have a party in our mouth!",
+     "emotion": "surprised",
+     "action": "point"
+    },
+    {
+     "speaker": "toto",
+     "text": "Germ party! Germ party! Yuck yuck!",
+     "emotion": "scared",
+     "action": "jump"
+    },
+    {
+     "speaker": "golu",
+     "text": "A germ party? Oh no! But brushing is still boring.",
+     "emotion": "thinking",
+     "action": "idle"
+    },
+    {
+     "speaker": "mishti",
+     "text": "I have an idea! What if brushing was fun? Let's sing a song about it!",
+     "emotion": "laughing",
+     "action": "jump"
+    }
+   ]
+  }
+ ],
+ "song": {
+  "title": "Brush Brush Song",
+  "location": "playground",
+  "time": "day",
+  "chorus": [
+   "Brush brush, up and down",
+   "Brush brush, round and round",
+   "Morning time and night time too",
+   "Shiny teeth for me and you!"
+  ],
+  "verses": [
+   {
+    "singer": "golu",
+    "lines": [
+     "Wake up, wake up, big and small",
+     "Grab your brush, let's brush them all",
+     "A tiny bit of paste is right",
+     "Now let's make our teeth so bright!"
+    ]
+   },
+   {
+    "singer": "mishti",
+    "lines": [
+     "Front teeth, back teeth, do them slow",
+     "Top and bottom, here we go",
+     "Count to ten and brush some more",
+     "Germs are running out the door!"
+    ]
+   },
+   {
+    "singer": "toto",
+    "lines": [
+     "Swish swish water, spit it out",
+     "Smile so big and give a shout",
+     "Brushing is fun, yes yes yes",
+     "Golu's teeth are now the best!"
+    ]
+   }
+  ]
+ },
+ "moral_line": "Well done, my little ones! Brush your teeth every morning and every night, up and down and round and round, and your smile will always shine!",
+ "outro_line": "Did you sing along? Press the red button to subscribe, and come back tomorrow for a new song with Golu and friends! Bye bye!",
+ "short": {
+  "title": "Brush Brush Song 🪥 Sing along! #shorts",
+  "hook_text": "SING ALONG!"
+ }
+}

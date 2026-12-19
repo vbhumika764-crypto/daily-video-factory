@@ -1,0 +1,225 @@
+{
+ "title": "The Mystery of the Missing Laddoos",
+ "theme": "telling the truth",
+ "moral": "Always tell the truth, even when it is hard!",
+ "youtube_title": "The Mystery of the Missing Laddoos 🕵️ | Golu & Friends | Moral Story for Kids",
+ "description": "Lala Uncle's laddoos are disappearing! Who is the secret laddoo thief? Join Golu, Bablu, Chintu and Moti the dog in a funny mystery about telling the truth.\n#KidsStories #MoralStories #GoluAndFriends #CartoonForKids #HonestyStory",
+ "tags": [
+  "kids stories",
+  "moral stories",
+  "honesty story for kids",
+  "golu and friends",
+  "cartoon for kids"
+ ],
+ "thumbnail_text": "WHO ATE IT?!",
+ "hero": "golu",
+ "scenes": [
+  {
+   "location": "shop",
+   "time": "day",
+   "weather": "clear",
+   "mood": "funny",
+   "characters": [
+    "lala",
+    "golu",
+    "bablu"
+   ],
+   "props": [],
+   "caption": "",
+   "lines": [
+    {
+     "speaker": "lala",
+     "text": "Arre! Where are my laddoos? This morning I had ten laddoos in this jar. Now there are only five!",
+     "emotion": "surprised",
+     "action": "shake"
+    },
+    {
+     "speaker": "narrator",
+     "text": "Every morning, Lala Uncle's laddoos were disappearing. Whoosh! Just like magic.",
+     "emotion": "neutral",
+     "action": "idle"
+    },
+    {
+     "speaker": "golu",
+     "text": "Don't worry, Lala Uncle! Golu is here! I will find the laddoo thief!",
+     "emotion": "happy",
+     "action": "jump"
+    },
+    {
+     "speaker": "bablu",
+     "text": "Laddoos? Did someone say laddoos? Hee hee. I am not hungry. Not at all.",
+     "emotion": "laughing",
+     "action": "idle"
+    },
+    {
+     "speaker": "narrator",
+     "text": "Hmm. Bablu was licking something sweet from his fingers. Can you guess who took the laddoos?",
+     "emotion": "thinking",
+     "action": "idle",
+     "ask_viewer": true
+    },
+    {
+     "speaker": "golu",
+     "text": "Bablu, why are your fingers so sticky?",
+     "emotion": "thinking",
+     "action": "point"
+    },
+    {
+     "speaker": "bablu",
+     "text": "Sticky? Oh, that is... that is just honey! From my breakfast!",
+     "emotion": "scared",
+     "action": "shake"
+    }
+   ]
+  },
+  {
+   "location": "village_square",
+   "time": "evening",
+   "weather": "clear",
+   "mood": "adventure",
+   "characters": [
+    "golu",
+    "chintu",
+    "moti"
+   ],
+   "props": [
+    "treasure"
+   ],
+   "caption": "That evening...",
+   "lines": [
+    {
+     "speaker": "chintu",
+     "text": "Golu, I found little crumbs on the ground. They go all the way to the banyan tree!",
+     "emotion": "surprised",
+     "action": "point"
+    },
+    {
+     "speaker": "moti",
+     "text": "Bhow bhow!",
+     "emotion": "happy",
+     "action": "jump"
+    },
+    {
+     "speaker": "golu",
+     "text": "Moti smells something! Follow the crumbs. One, two, three, four. Can you count with us?",
+     "emotion": "happy",
+     "action": "walk",
+     "ask_viewer": true
+    },
+    {
+     "speaker": "narrator",
+     "text": "Behind the tree they found a box. Inside were the missing laddoos, and a note that said, Sorry. Bablu.",
+     "emotion": "surprised",
+     "action": "idle"
+    },
+    {
+     "speaker": "chintu",
+     "text": "Oh no! Bablu took them, and he was too scared to tell the truth!",
+     "emotion": "sad",
+     "action": "idle"
+    }
+   ]
+  },
+  {
+   "location": "shop",
+   "time": "day",
+   "weather": "clear",
+   "mood": "calm",
+   "characters": [
+    "lala",
+    "bablu",
+    "golu"
+   ],
+   "props": [],
+   "caption": "The next morning...",
+   "lines": [
+    {
+     "speaker": "bablu",
+     "text": "Lala Uncle, I am very sorry. I took your laddoos. I was hungry, and then I was scared to tell you.",
+     "emotion": "sad",
+     "action": "idle"
+    },
+    {
+     "speaker": "lala",
+     "text": "Bablu beta, thank you for telling the truth. That was very brave. Here, let us share these laddoos together!",
+     "emotion": "happy",
+     "action": "wave"
+    },
+    {
+     "speaker": "bablu",
+     "text": "Really? Hooray! Laddoo party for everyone!",
+     "emotion": "laughing",
+     "action": "dance"
+    }
+   ]
+  }
+ ],
+ "quiz_intro": "Hello children! Did you enjoy the mystery? Let's see who was listening!",
+ "quiz": [
+  {
+   "question": "How many laddoos were missing?",
+   "answer": "Five laddoos!",
+   "answered_by": "bablu"
+  },
+  {
+   "question": "Who smelled the laddoos?",
+   "answer": "Moti the dog! Bhow bhow!",
+   "answered_by": "golu"
+  },
+  {
+   "question": "What did Bablu do at the end?",
+   "answer": "He told the truth and said sorry!",
+   "answered_by": "chintu"
+  }
+ ],
+ "moral_line": "Very good, children. Always tell the truth, even when it is hard. The truth makes everyone trust you.",
+ "outro_line": "Did you like today's mystery? Subscribe and come back tomorrow for a new story from Khushipur! Bye bye!",
+ "short": {
+  "title": "Who ate Lala Uncle's laddoos? 🤔 #shorts",
+  "hook_text": "WHO ATE IT?!",
+  "scene": {
+   "location": "shop",
+   "time": "day",
+   "weather": "clear",
+   "mood": "funny",
+   "characters": [
+    "lala",
+    "golu",
+    "bablu"
+   ],
+   "props": [],
+   "lines": [
+    {
+     "speaker": "lala",
+     "text": "Arre! Where are my laddoos? Five laddoos are gone!",
+     "emotion": "surprised",
+     "action": "shake"
+    },
+    {
+     "speaker": "golu",
+     "text": "Don't worry! Golu is here! I will find the thief!",
+     "emotion": "happy",
+     "action": "jump"
+    },
+    {
+     "speaker": "bablu",
+     "text": "I am not hungry. Not at all. Hee hee.",
+     "emotion": "laughing",
+     "action": "idle"
+    },
+    {
+     "speaker": "golu",
+     "text": "Bablu, why are your fingers so sticky?",
+     "emotion": "thinking",
+     "action": "point"
+    },
+    {
+     "speaker": "bablu",
+     "text": "Who ate the laddoos? Watch the full story to find out!",
+     "emotion": "scared",
+     "action": "shake"
+    }
+   ]
+  }
+ }
+}

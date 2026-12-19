@@ -1,0 +1,151 @@
+{
+ "type": "rhymes",
+ "title": "Fruit Rhymes with Golu & Friends",
+ "theme": "fruits",
+ "moral": "Fruits make us strong and happy!",
+ "youtube_title": "Fruit Rhymes 🍎🥭🍌 | Golu & Friends | Nursery Rhymes for Kids",
+ "description": "Sing three brand-new fruit rhymes with Golu, Mishti, Toto and friends! Mangoes, bananas and a big fruit basket.\n#NurseryRhymes #KidsSongs #FruitRhymes #GoluAndFriends #Rhymes",
+ "tags": [
+  "nursery rhymes",
+  "kids songs",
+  "fruit rhymes",
+  "rhymes for kids",
+  "golu and friends"
+ ],
+ "thumbnail_text": "FRUIT RHYMES!",
+ "hero": "golu",
+ "scenes": [
+  {
+   "location": "village_square",
+   "time": "day",
+   "weather": "clear",
+   "mood": "happy",
+   "characters": [
+    "golu",
+    "mishti",
+    "kisan"
+   ],
+   "props": [
+    "mango"
+   ],
+   "lines": [
+    {
+     "speaker": "kisan",
+     "text": "Good morning, children! Look, my farm gave us so many juicy fruits today!",
+     "emotion": "happy",
+     "action": "wave"
+    },
+    {
+     "speaker": "golu",
+     "text": "Wow! Mangoes, bananas, apples! Golu is here, and Golu is hungry!",
+     "emotion": "laughing",
+     "action": "jump"
+    },
+    {
+     "speaker": "mishti",
+     "text": "I have an idea! Let's sing three new fruit rhymes. Are you ready, friends?",
+     "emotion": "happy",
+     "action": "point",
+     "ask_viewer": true
+    }
+   ]
+  }
+ ],
+ "rhymes": [
+  {
+   "title": "Five Juicy Mangoes",
+   "location": "farm",
+   "time": "day",
+   "chorus": [
+    "Mango mango, yellow and sweet",
+    "Mango mango, a yummy treat",
+    "Count with me, one two three",
+    "Juicy mangoes on the tree!"
+   ],
+   "verses": [
+    {
+     "singer": "golu",
+     "lines": [
+      "Five juicy mangoes up so high",
+      "Golu waved and said hi hi",
+      "One fell down with a plop",
+      "Now four mangoes on the top!"
+     ]
+    },
+    {
+     "singer": "toto",
+     "lines": [
+      "Four juicy mangoes, yes yes yes",
+      "Toto picked one, what a mess",
+      "Juice on his nose, juice on his chin",
+      "Toto laughed with a big big grin!"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Banana Dance",
+   "location": "playground",
+   "time": "day",
+   "chorus": [
+    "Peel peel, banana peel",
+    "Wiggle wiggle, how do you feel",
+    "Bend to the left, bend to the right",
+    "Banana dance with all your might!"
+   ],
+   "verses": [
+    {
+     "singer": "pinky",
+     "lines": [
+      "Pinky runs fast, zoom zoom zoom",
+      "Eats a banana, makes some room",
+      "Long and yellow, soft inside",
+      "Banana power, jump and glide!"
+     ]
+    },
+    {
+     "singer": "bablu",
+     "lines": [
+      "Bablu eats one, then eats two",
+      "Bablu, Bablu, leave some for you",
+      "Share with friends, it tastes the best",
+      "Banana party, never rest!"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "The Big Fruit Basket",
+   "location": "market",
+   "time": "day",
+   "chorus": [
+    "Fruit basket, fruit basket",
+    "Red and yellow, green and blue",
+    "Fruit basket, fruit basket",
+    "Healthy fruits for me and you!"
+   ],
+   "verses": [
+    {
+     "singer": "mishti",
+     "lines": [
+      "Apples red and grapes so green",
+      "Prettiest basket ever seen",
+      "Oranges round like the sun",
+      "Eating fruits is so much fun!"
+     ]
+    },
+    {
+     "singer": "dadi",
+     "lines": [
+      "Wash your fruits before you eat",
+      "Then enjoy a healthy treat",
+      "Strong like Golu, smart like me",
+      "Eat your fruits, one two three!"
+     ]
+    }
+   ]
+  }
+ ],
+ "moral_line": "Well done, my little ones! Eat colourful fruits every day and you will grow strong and happy.",
+ "outro_line": "Did you sing along? Subscribe and come back tomorrow for new rhymes and stories from Khushipur! Bye bye!"
+}

@@ -1,0 +1,46 @@
+{
+ "type": "rhyme",
+ "title": "Chhuk Chhuk Train",
+ "theme": "trains",
+ "youtube_title": "Chhuk Chhuk Train Rhyme 🚂 | Golu & Friends #Shorts",
+ "description": "Hop on the Khushipur train with Golu and friends! A brand-new rhyme for kids.\n#NurseryRhymes #Shorts #KidsSongs #TrainSong #GoluAndFriends",
+ "tags": [
+  "train rhyme",
+  "nursery rhymes",
+  "kids songs",
+  "shorts"
+ ],
+ "hook_text": "ALL ABOARD!",
+ "hero": "golu",
+ "song": {
+  "title": "Chhuk Chhuk Train",
+  "location": "village",
+  "time": "day",
+  "chorus": [
+   "Chhuk chhuk chhuk, here comes the train",
+   "Through the sunshine, through the rain",
+   "Toot toot toot, hear it go",
+   "Fast and fast, then slow slow slow!"
+  ],
+  "verses": [
+   {
+    "singer": "golu",
+    "lines": [
+     "Golu is the driver, cap on head",
+     "Green means go and stop means red",
+     "Wave to the cows and wave to the trees",
+     "Hold on tight and say yes please!"
+    ]
+   },
+   {
+    "singer": "chintu",
+    "lines": [
+     "Chintu counts the wheels, one two three",
+     "Look out the window, what do you see",
+     "Hills and rivers, fields of gold",
+     "A train ride never gets old!"
+    ]
+   }
+  ]
+ }
+}

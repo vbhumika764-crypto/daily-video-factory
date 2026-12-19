@@ -1,0 +1,71 @@
+{
+ "type": "mini",
+ "title": "Toto and the Talking Umbrella",
+ "theme": "rainy day fun",
+ "moral": "Things are not always what they seem!",
+ "youtube_title": "Toto's Umbrella Can TALK?! ☔ | Golu & Friends",
+ "description": "Toto thinks his umbrella is talking! What is really going on? A funny 1-minute story.\n#KidsStories #Shorts #GoluAndFriends #FunnyStory #RainyDay",
+ "tags": [
+  "kids stories",
+  "shorts for kids",
+  "funny story",
+  "golu and friends"
+ ],
+ "hook_text": "IT CAN TALK?!",
+ "hero": "toto",
+ "scenes": [
+  {
+   "location": "village_square",
+   "time": "day",
+   "weather": "rain",
+   "mood": "funny",
+   "characters": [
+    "toto",
+    "golu",
+    "moti"
+   ],
+   "props": [
+    "umbrella"
+   ],
+   "lines": [
+    {
+     "speaker": "toto",
+     "text": "Golu bhaiya! Golu bhaiya! My umbrella is talking! It said bhow bhow!",
+     "emotion": "surprised",
+     "action": "jump"
+    },
+    {
+     "speaker": "golu",
+     "text": "Umbrellas cannot talk, Toto. Umbrellas just keep us dry.",
+     "emotion": "thinking",
+     "action": "idle"
+    },
+    {
+     "speaker": "moti",
+     "text": "Bhow bhow!",
+     "emotion": "happy",
+     "action": "idle"
+    },
+    {
+     "speaker": "toto",
+     "text": "See see! It talked again! Can you guess who is really talking?",
+     "emotion": "scared",
+     "action": "shake",
+     "ask_viewer": true
+    },
+    {
+     "speaker": "golu",
+     "text": "Ha ha! It is Moti! He is hiding under your umbrella to stay dry!",
+     "emotion": "laughing",
+     "action": "point"
+    },
+    {
+     "speaker": "toto",
+     "text": "Oh! Moti, you can share my umbrella any time. Rain rain, we are a team!",
+     "emotion": "laughing",
+     "action": "dance"
+    }
+   ]
+  }
+ ]
+}

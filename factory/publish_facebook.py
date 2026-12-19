@@ -7,12 +7,42 @@ import time
 
 import requests
 
+_CACHE = {}
+
+
+def _token(ver, page):
+    """Return a Page token. Works whether FB_PAGE_TOKEN holds a Page token or a User token."""
+    if page in _CACHE:
+        return _CACHE[page]
+    raw = os.environ["FB_PAGE_TOKEN"].strip()
+    tok = raw
+    try:
+        me = requests.get(f"https://graph.facebook.com/{ver}/me",
+                          params={"fields": "id,name", "access_token": raw}, timeout=30).json()
+        if "error" in me:
+            print("   Facebook key problem:", me["error"].get("message", "")[:200])
+        elif str(me.get("id")) == str(page):
+            print(f"   Facebook key: Page key for '{me.get('name')}' (good)")
+        else:
+            print(f"   Facebook key: personal key of '{me.get('name')}' -> getting the Page key")
+            pg = requests.get(f"https://graph.facebook.com/{ver}/{page}",
+                              params={"fields": "name,access_token", "access_token": raw}, timeout=30).json()
+            if pg.get("access_token"):
+                tok = pg["access_token"]
+                print(f"   Facebook key: got Page key for '{pg.get('name')}'")
+            else:
+                print("   Facebook key: could not get Page key:", str(pg.get("error", pg))[:200])
+    except requests.RequestException as e:
+        print("   Facebook key check skipped:", str(e)[:120])
+    _CACHE[page] = tok
+    return tok
+
 
 def upload(video_path, thumb_path, meta, publish_at_utc, cfg):
     ver = cfg["facebook"].get("graph_version", "v23.0")
     page = os.environ["FB_PAGE_ID"]
     url = f"https://graph-video.facebook.com/{ver}/{page}/videos"
-    data = {"access_token": os.environ["FB_PAGE_TOKEN"],
+    data = {"access_token": _token(ver, page),
             "title": meta["fb_title"][:250],
             "description": meta["description_full"][:5000]}
     if publish_at_utc is not None and publish_at_utc.timestamp() > time.time() + 11 * 60:
@@ -43,7 +73,7 @@ def upload_reel(video_path, caption, publish_at_utc, cfg):
     """Facebook Reels: 3-step upload (start -> upload bytes -> finish)."""
     ver = cfg["facebook"].get("graph_version", "v23.0")
     page = os.environ["FB_PAGE_ID"]
-    token = os.environ["FB_PAGE_TOKEN"]
+    token = _token(ver, page)
     base = f"https://graph.facebook.com/{ver}/{page}/video_reels"
     r = requests.post(base, data={"upload_phase": "start", "access_token": token}, timeout=60)
     if r.status_code != 200:

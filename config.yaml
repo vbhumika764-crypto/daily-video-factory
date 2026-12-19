@@ -1,0 +1,113 @@
+# ==========================================================
+#  Golu & Friends - daily cartoon factory settings
+#  Change values here; no coding needed.
+# ==========================================================
+
+# ================= DAILY PLAN (16 unique posts a day) =================
+# Long videos (5+ min):  story | song (lesson song + sing-along) | rhymes (3 new sung rhymes)
+# Shorts (vertical):      mini (complete mini story) | rhyme (one new sung rhyme)
+# Add a genre to story / mini with ":"  ->  :funny  :spooky (kid-friendly)  :motivational
+#   e.g. "story:spooky", "mini:funny". Without a genre you get a normal lesson story.
+# Every item is newly written - no clips, no repeats.
+daily_plan:
+  hi:
+    videos: ["story:funny", "rhymes", "story:spooky", "story:motivational"]
+    shorts: ["mini:funny", "rhyme", "mini:spooky", "mini:motivational"]
+  en:
+    videos: ["story:funny", "rhymes", "story:spooky", "story:motivational"]
+    shorts: ["mini:funny", "rhyme", "mini:spooky", "mini:motivational"]
+
+# Posting rounds, India time, 2 hours apart. Round N posts:
+#   Hindi video N + Hindi short N + English video N + English short N  (to YouTube and Facebook)
+posting_rounds_ist: ["12:00", "14:00", "16:00", "18:00"]
+
+shorts:
+  max_seconds: 75               # YouTube Shorts allow up to 3 min, Facebook Reels up to 90 s
+
+min_video_seconds: 305
+
+# Drawing style for characters + backgrounds:
+#   "lineart" = hand-drawn black & white stick figures (default)
+#   "color"   = colourful cartoon kids
+#   "animals" = colourful animal cast (elephant, bunny, parrot, turtle)
+style: "lineart"          # every video is guaranteed to be at least 5 min
+
+# ---------- where to post ----------
+youtube:
+  enabled: true
+  # IMPORTANT: until your Google API project passes YouTube's audit,
+  # API uploads are locked to PRIVATE forever. Keep this "manual" until
+  # you get the approval email, then change it to "auto".
+  mode: "manual"                # "manual" or "auto"
+  category_id: "1"              # 1 = Film & Animation
+  made_for_kids: true           # required by law (COPPA) for kids' cartoons
+  playlist_ids:                 # optional: add each video to a playlist
+    hi: ""
+    en: ""
+
+facebook:
+  enabled: true
+  graph_version: "v23.0"
+
+# ---------- story AI (free) ----------
+story_ai:
+  # tried in this order; the first one that works is used
+  gemini_models: ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-3-flash-preview", "gemini-2.0-flash"]
+  groq_model: "llama-3.3-70b-versatile"   # optional backup if GROQ_API_KEY is set
+
+# ---------- on-screen words ----------
+ui:
+  hi:
+    series: "गोलू और दोस्त"
+    subscribe: "SUBSCRIBE करें!"
+    new_every_day: "हर दिन नई कहानी!"
+    moral_label: "सीख:"
+    sing_along: "अब साथ में गाओ!"
+    again: "एक बार और, ताली बजाओ!"
+    full_story: "पूरी कहानी चैनल पर!"
+    follow_more: "और कहानियों के लिए Subscribe करें!"
+  en:
+    series: "Golu & Friends"
+    subscribe: "SUBSCRIBE!"
+    new_every_day: "A new story every day!"
+    moral_label: "Moral:"
+    sing_along: "Now sing along!"
+    again: "One more time, clap along!"
+    full_story: "Full story on our channel!"
+    follow_more: "Subscribe for more!"
+
+# ---------- voices (free Microsoft Edge neural voices) ----------
+# pitch in Hz, rate in % (negative = slower; kids follow slower speech better). Same voice settings every episode = kids
+# recognise each character.
+voices:
+  hi:
+    narrator: {voice: "hi-IN-SwaraNeural",  pitch: 0,   rate: -16}
+    golu:     {voice: "hi-IN-MadhurNeural", pitch: 35,  rate: -8}
+    mishti:   {voice: "hi-IN-SwaraNeural",  pitch: 45,  rate: -8}
+    toto:     {voice: "hi-IN-MadhurNeural", pitch: 80,  rate: -2}
+    dadi:     {voice: "hi-IN-SwaraNeural",  pitch: -25, rate: -22}
+    papa:     {voice: "hi-IN-MadhurNeural", pitch: -8,  rate: -10}
+    mummy:    {voice: "hi-IN-SwaraNeural",  pitch: 6,   rate: -12}
+    masterji: {voice: "hi-IN-MadhurNeural", pitch: -18, rate: -16}
+    lala:     {voice: "hi-IN-MadhurNeural", pitch: -35, rate: -6}
+    kisan:    {voice: "hi-IN-MadhurNeural", pitch: -26, rate: -18}
+    doctor:   {voice: "hi-IN-SwaraNeural",  pitch: 16,  rate: -12}
+    chintu:   {voice: "hi-IN-MadhurNeural", pitch: 55,  rate: -6}
+    pinky:    {voice: "hi-IN-SwaraNeural",  pitch: 62,  rate: -2}
+    bablu:    {voice: "hi-IN-MadhurNeural", pitch: 25,  rate: -12}
+  en:
+    narrator: {voice: "en-IN-NeerjaNeural",  pitch: 0,   rate: -16}
+    golu:     {voice: "en-IN-PrabhatNeural", pitch: 35,  rate: -8}
+    mishti:   {voice: "en-US-AnaNeural",     pitch: 0,   rate: -10}
+    toto:     {voice: "en-GB-MaisieNeural",  pitch: 25,  rate: -2}
+    dadi:     {voice: "en-IN-NeerjaNeural",  pitch: -25, rate: -22}
+    papa:     {voice: "en-IN-PrabhatNeural", pitch: -8,  rate: -10}
+    mummy:    {voice: "en-IN-NeerjaExpressiveNeural", pitch: 4, rate: -12}
+    masterji: {voice: "en-GB-RyanNeural",    pitch: -10, rate: -14}
+    lala:     {voice: "en-IN-PrabhatNeural", pitch: -35, rate: -6}
+    kisan:    {voice: "en-IN-PrabhatNeural", pitch: -26, rate: -18}
+    doctor:   {voice: "en-US-JennyNeural",   pitch: 0,   rate: -12}
+    chintu:   {voice: "en-IN-PrabhatNeural", pitch: 55,  rate: -6}
+    pinky:    {voice: "en-GB-MaisieNeural",  pitch: -5,  rate: -4}
+    bablu:    {voice: "en-IN-PrabhatNeural", pitch: 25,  rate: -12}
+# moti the dog barks with a generated sound, no voice needed

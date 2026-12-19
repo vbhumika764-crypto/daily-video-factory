@@ -62,8 +62,11 @@ def make_bed(seconds, seed=0):
                 m = notes[pattern[k] % len(notes)] + (12 if (k == 5 and rng.random() < 0.5) else 0)
                 tk = t0 + k * bar / 8 + rng.uniform(-0.01, 0.02)
                 nt = _piano(_hz(m), 2.6, 0.22 + rng.uniform(0, 0.08))
-                sk = int(tk * SR)
-                out[sk:sk + len(nt)] += nt[: len(out) - sk]
+                sk = max(0, int(tk * SR))
+                if sk >= len(out):
+                    continue
+                seg = out[sk:sk + len(nt)]
+                seg += nt[: len(seg)]
     # wrap tail into start so the loop is seamless
     tail = out[n:]
     out = out[:n]

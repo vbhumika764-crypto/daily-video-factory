@@ -1,12 +1,14 @@
 # ---------------------------------------------------------------- what to make each day
-long_videos_per_day: 1          # 12-15 minute narrated videos
-shorts_per_day: 2               # 40-55 second vertical Shorts / Reels
+long_videos_per_day: 4          # 12-15 minute narrated videos
+shorts_per_day: 4               # 40-55 second vertical Shorts / Reels
 min_words: 1750                 # long-video script length (about 13-15 minutes)
 min_video_seconds: 600          # a long video is never shorter than 10 minutes
 short_max_seconds: 58
 
-# posting times (India time). Long video first, then the Shorts.
-posting_times_ist: ["18:00", "13:00", "20:30"]
+# posting times (India time), one per item: the 4 long videos first, then the 4 Shorts.
+# The run starts at 16:30, so "16:30" (or any time already passed) = post as soon as it is ready.
+# To spread posts out, write later times instead, e.g. ["17:30","19:00","20:30","22:00","18:15","19:45","21:15","22:45"].
+posting_times_ist: ["16:30", "16:30", "16:30", "16:30", "16:30", "16:30", "16:30", "16:30"]
 
 # ---------------------------------------------------------------- look & sound
 captions: true

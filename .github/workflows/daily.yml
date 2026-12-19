@@ -11,6 +11,9 @@ on:
       no_upload:
         description: "Make videos but do not post (true/false)"
         default: "false"
+      post_now:
+        description: "Post right away instead of at the set times (true/false)"
+        default: "false"
 
 permissions:
   contents: write
@@ -62,6 +65,7 @@ jobs:
           ARGS=""
           if [ "${{ github.event.inputs.only }}" != "" ] && [ "${{ github.event.inputs.only }}" != "0" ]; then ARGS="$ARGS --only ${{ github.event.inputs.only }}"; fi
           if [ "${{ github.event.inputs.no_upload }}" == "true" ]; then ARGS="$ARGS --no-upload"; fi
+          if [ "${{ github.event.inputs.post_now }}" == "true" ]; then ARGS="$ARGS --now"; fi
           python main.py $ARGS
 
       - name: Save history (prevents repeated topics)

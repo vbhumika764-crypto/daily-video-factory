@@ -18,5 +18,27 @@
   "topic": "planting a tree",
   "hooks": [],
   "seconds": 62
+ },
+ {
+  "date": "2026-12-19",
+  "lang": "hi",
+  "format": "video",
+  "type": "story:funny",
+  "title": "गोलू की हेल्मेट की सवारी",
+  "topic": "wearing a helmet while cycling",
+  "hooks": [],
+  "seconds": 667,
+  "facebook": "1377273627773410"
+ },
+ {
+  "date": "2026-12-19",
+  "lang": "hi",
+  "format": "short",
+  "type": "mini:funny",
+  "title": "गर्मी में पक्षियों का प्यासा होना",
+  "topic": "feeding birds in summer",
+  "hooks": [],
+  "seconds": 44,
+  "facebook": "4796966957189722"
  }
 ]

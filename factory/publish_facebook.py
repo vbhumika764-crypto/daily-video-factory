@@ -50,11 +50,13 @@ def upload(video_path, thumb_path, meta, publish_at_utc, cfg):
         data["scheduled_publish_time"] = str(int(publish_at_utc.timestamp()))
     last = None
     for attempt in range(3):
-        with open(video_path, "rb") as v, open(thumb_path, "rb") as th:
+        has_thumb = bool(thumb_path) and os.path.exists(thumb_path)
+        with open(video_path, "rb") as v, open(thumb_path if has_thumb else video_path, "rb") as th:
+            files = {"source": ("episode.mp4", v, "video/mp4")}
+            if has_thumb:
+                files["thumb"] = ("thumb.jpg", th, "image/jpeg")       # our own thumbnail image
             try:
-                r = requests.post(url, data=data, files={"source": ("episode.mp4", v, "video/mp4"),
-                                                         "thumb": ("thumb.jpg", th, "image/jpeg")},
-                                  timeout=1800)
+                r = requests.post(url, data=data, files=files, timeout=1800)
             except requests.RequestException as e:
                 last = str(e); time.sleep(30); continue
         if r.status_code == 200:
@@ -69,8 +71,22 @@ def upload(video_path, thumb_path, meta, publish_at_utc, cfg):
     raise RuntimeError("Facebook upload failed: " + str(last))
 
 
-def upload_reel(video_path, caption, publish_at_utc, cfg):
-    """Facebook Reels: 3-step upload (start -> upload bytes -> finish)."""
+def _reel_cover(ver, vid, token, thumb_path):
+    """Set our own cover image on a Reel (optional: never stops the post)."""
+    if not thumb_path or not os.path.exists(thumb_path):
+        return
+    try:
+        with open(thumb_path, "rb") as th:
+            r = requests.post(f"https://graph.facebook.com/{ver}/{vid}/thumbnails",
+                              data={"access_token": token, "is_preferred": "true"},
+                              files={"source": ("cover.jpg", th, "image/jpeg")}, timeout=120)
+        print("   Reel cover:", "set" if r.status_code == 200 else f"skipped ({r.status_code} {r.text[:150]})")
+    except requests.RequestException as e:
+        print("   Reel cover skipped:", str(e)[:120])
+
+
+def upload_reel(video_path, caption, publish_at_utc, cfg, thumb_path=None):
+    """Facebook Reels: 3-step upload (start -> upload bytes -> cover -> finish)."""
     ver = cfg["facebook"].get("graph_version", "v23.0")
     page = os.environ["FB_PAGE_ID"]
     token = _token(ver, page)
@@ -86,6 +102,7 @@ def upload_reel(video_path, caption, publish_at_utc, cfg):
             "Authorization": f"OAuth {token}", "offset": "0", "file_size": str(size)})
     if r.status_code != 200:
         raise RuntimeError(f"Reel upload failed: {r.status_code} {r.text[:300]}")
+    _reel_cover(ver, vid, token, thumb_path)
     fin = {"upload_phase": "finish", "video_id": vid, "access_token": token,
            "description": caption[:2200], "video_state": "PUBLISHED"}
     if publish_at_utc is not None and publish_at_utc.timestamp() > time.time() + 11 * 60:

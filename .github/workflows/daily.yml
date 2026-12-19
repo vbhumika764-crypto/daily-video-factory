@@ -2,7 +2,7 @@ name: Daily life-lesson videos
 
 on:
   schedule:
-    - cron: "45 4 * * *"       # 10:15 India time, every day
+    - cron: "0 11 * * *"        # 16:30 India time, every day
   workflow_dispatch:
     inputs:
       only:

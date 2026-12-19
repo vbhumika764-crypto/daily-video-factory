@@ -5,6 +5,7 @@ Daily life-lesson video factory.
   python main.py --demo          # render the sample scripts (no AI, no posting)
   python main.py --no-upload     # make videos, don't post
   python main.py --only 1        # just the first item of today's plan
+  python main.py --only -1       # just one Short
 """
 import argparse
 import datetime as dt
@@ -72,8 +73,10 @@ def main():
     times = cfg.get("posting_times_ist", ["18:00", "13:00", "20:30"])
     jobs = [("long", i) for i in range(cfg.get("long_videos_per_day", 1))] + \
            [("short", i) for i in range(cfg.get("shorts_per_day", 2))]
-    if a.only:
+    if a.only > 0:
         jobs = jobs[:a.only]
+    elif a.only < 0:                      # e.g. --only -1 -> just one Short (re-post a failed one)
+        jobs = [("short", i) for i in range(-a.only)]
     used = [h.get("topic", "") for h in hist]
     long_topics = T.pick(T.LONG, used, cfg.get("long_videos_per_day", 1), seed=str(today))
     short_topics = T.pick(T.SHORT, used, cfg.get("shorts_per_day", 2), seed=str(today) + "s")

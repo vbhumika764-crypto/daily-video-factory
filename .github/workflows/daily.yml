@@ -1,0 +1,79 @@
+name: Daily cartoon episodes
+
+on:
+  schedule:
+    - cron: "45 21 * * *"      # 03:15 India time, every day
+  workflow_dispatch:            # lets you press "Run workflow" by hand
+    inputs:
+      only:
+        description: "How many episodes (0 = all from config)"
+        default: "0"
+      no_upload:
+        description: "Make videos but do not post (true/false)"
+        default: "false"
+
+permissions:
+  contents: write              # to save data/history.json (no repeated stories)
+
+concurrency:
+  group: daily-cartoons
+  cancel-in-progress: false
+
+jobs:
+  make-and-post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q ffmpeg libcairo2 espeak-ng
+          pip install -r requirements.txt
+          mkdir -p fonts
+          [ -f fonts/Poppins-Bold.ttf ] || curl -sL -o fonts/Poppins-Bold.ttf https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Bold.ttf
+          [ -f fonts/Poppins-Medium.ttf ] || curl -sL -o fonts/Poppins-Medium.ttf https://github.com/google/fonts/raw/main/ofl/poppins/Poppins-Medium.ttf
+
+      - name: Make and post today's episodes
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event.inputs.only }}" != "" ] && [ "${{ github.event.inputs.only }}" != "0" ]; then ARGS="$ARGS --only ${{ github.event.inputs.only }}"; fi
+          if [ "${{ github.event.inputs.no_upload }}" == "true" ]; then ARGS="$ARGS --no-upload"; fi
+          python main.py $ARGS
+
+      - name: Save story history (prevents repeats)
+        if: always()
+        run: |
+          git config user.name "cartoon-bot"
+          git config user.email "cartoon-bot@users.noreply.github.com"
+          git add data/history.json
+          git commit -m "Episodes for $(date -u +%F)" || echo "nothing to commit"
+          git pull --rebase || true
+          git push || echo "push skipped"
+
+      - name: Keep videos for download (YouTube manual mode / backup)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: episodes-${{ github.run_number }}
+          path: |
+            output/*/*/video.mp4
+            output/*/*/short.mp4
+            output/*/*/thumbnail.jpg
+            output/*/*/upload_info.txt
+          retention-days: 1
+          compression-level: 0

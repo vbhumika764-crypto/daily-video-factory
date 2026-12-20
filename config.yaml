@@ -6,7 +6,7 @@ min_video_seconds: 600          # a long video is never shorter than 10 minutes
 short_max_seconds: 58
 
 # posting times (India time), one per item: the 4 long videos first, then the 4 Shorts.
-# The run starts at 16:30; each post waits on Facebook until its time. Spread out = more reach.
+# The run starts at 13:00; each post waits on Facebook/YouTube until its time. Spread out = more reach.
 # Long videos: 18:15, 19:45, 21:15, 22:45   Shorts: 17:30, 19:00, 20:30, 22:00
 posting_times_ist: ["18:15", "19:45", "21:15", "22:45", "17:30", "19:00", "20:30", "22:00"]
 
@@ -29,7 +29,8 @@ script_ai:
 
 # ---------------------------------------------------------------- posting
 youtube:
-  mode: "manual"                # manual = download from GitHub; auto = upload (after Google audit)
+  mode: "auto"                  # auto = upload to YouTube; manual = download from GitHub
+  max_per_day: 6                # Google's free daily limit is about 6 uploads per project
   privacy: "public"
   category_id: "22"             # People & Blogs (27 = Education)
   made_for_kids: false

@@ -85,6 +85,8 @@ def main():
     short_topics = T.pick(T.SHORT, used, cfg.get("shorts_per_day", 2), seed=str(today) + "s")
     out_root = os.path.join(ROOT, "output", str(today))
     failures = 0
+    yt_done = 0
+    yt_max = cfg["youtube"].get("max_per_day", 6)
 
     for n, (kind, i) in enumerate(jobs):
         when = None if a.now else publish_time(today, times[n % len(times)])
@@ -132,10 +134,13 @@ def main():
                             FB.upload(mp4, thumb, meta, when, cfg)
                     except Exception as e:
                         print("   Facebook failed:", str(e)[:300]); failures += 1
-                if cfg["youtube"]["mode"] == "auto" and os.environ.get("YT_REFRESH_TOKEN"):
+                if cfg["youtube"]["mode"] == "auto" and yt_done >= yt_max:
+                    print(f"   YouTube skipped: daily limit of {yt_max} reached (download from GitHub to post by hand)")
+                elif cfg["youtube"]["mode"] == "auto" and os.environ.get("YT_REFRESH_TOKEN"):
                     try:
                         from life import publish_youtube as YT
                         YT.upload(mp4, thumb, meta, when, cfg, "en")
+                        yt_done += 1
                     except Exception as e:
                         print("   YouTube failed:", str(e)[:300]); failures += 1
                 else:

@@ -30,7 +30,7 @@ script_ai:
 # ---------------------------------------------------------------- posting
 youtube:
   mode: "auto"                  # auto = upload to YouTube; manual = download from GitHub
-  max_per_day: 6                # Google's free daily limit is about 6 uploads per project
+  max_per_day: 8                # all 4 videos + 4 Shorts. Google may refuse some if the daily limit is hit
   privacy: "public"
   category_id: "22"             # People & Blogs (27 = Education)
   made_for_kids: false

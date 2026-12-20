@@ -1,9 +1,10 @@
 name: Daily life-lesson videos
 run-name: >-
-  ${{ format('HL-{0} | {1}', github.run_number, github.event_name == 'schedule' && 'Daily plan - 4 Videos + 4 Shorts' || format('{0}{1}{2}',
+  ${{ format('HL-{0} | {1}{2}{3}', github.run_number, github.event_name == 'schedule' && 'Daily plan - 4 Videos + 4 Shorts' || format('{0}{1}{2}',
   (inputs.only == '-1' && '1 Short') || ((inputs.only == '0' || inputs.only == '') && 'Full plan - 4 Videos + 4 Shorts') || (inputs.only == '1' && '1 Video') || format('First {0} items', inputs.only),
   (inputs.no_upload == 'true' && ' - test, not posted') || '',
-  (inputs.post_now == 'true' && ' - posted now') || '')) }}
+  (inputs.post_now == 'true' && ' - posted now') || '') ,
+  (inputs.youtube == 'true' && ' - YouTube') || '', (inputs.skip_facebook == 'true' && ' (no Facebook)') || '') }}
 
 on:
   schedule:
@@ -18,6 +19,12 @@ on:
         default: "false"
       post_now:
         description: "Post right away instead of at the set times (true/false)"
+        default: "false"
+      youtube:
+        description: "Also upload to YouTube in this run (true/false)"
+        default: "false"
+      skip_facebook:
+        description: "Do not post to Facebook in this run (true/false)"
         default: "false"
 
 permissions:
@@ -62,7 +69,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
-          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_PAGE_TOKEN: ${{ github.event.inputs.skip_facebook != 'true' && secrets.FB_PAGE_TOKEN || '' }}
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
           YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
@@ -71,6 +78,7 @@ jobs:
           if [ "${{ github.event.inputs.only }}" != "" ] && [ "${{ github.event.inputs.only }}" != "0" ]; then ARGS="$ARGS --only ${{ github.event.inputs.only }}"; fi
           if [ "${{ github.event.inputs.no_upload }}" == "true" ]; then ARGS="$ARGS --no-upload"; fi
           if [ "${{ github.event.inputs.post_now }}" == "true" ]; then ARGS="$ARGS --now"; fi
+          if [ "${{ github.event.inputs.youtube }}" == "true" ]; then sed -i 's/mode: "manual"/mode: "auto"/' config.yaml; grep -n 'mode:' config.yaml; fi
           python main.py $ARGS
 
       - name: Name files by title (Video or Short)

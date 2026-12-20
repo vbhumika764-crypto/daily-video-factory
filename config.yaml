@@ -10,6 +10,11 @@ short_max_seconds: 58
 # Long videos: 18:15, 19:45, 21:15, 22:45   Shorts: 17:30, 19:00, 20:30, 22:00
 posting_times_ist: ["18:15", "19:45", "21:15", "22:45", "17:30", "19:00", "20:30", "22:00"]
 
+# YouTube posting times (India time) = US evening (New York 6:30-10 PM, Los Angeles 3:30-7 PM).
+# These fall early next morning in India, so they are scheduled for the next day.
+# Long videos: 05:30, 06:30, 07:30, 08:30   Shorts: 05:00, 06:00, 07:00, 08:00
+youtube_times_ist: ["05:30", "06:30", "07:30", "08:30", "05:00", "06:00", "07:00", "08:00"]
+
 # ---------------------------------------------------------------- look & sound
 captions: true
 watermark: ""                   # e.g. "Little Life Lessons" (small grey text in the corner)

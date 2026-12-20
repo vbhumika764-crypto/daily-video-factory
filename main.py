@@ -48,6 +48,16 @@ def publish_time(today, hhmm):
     return t.astimezone(dt.timezone.utc)
 
 
+def next_time(hhmm):
+    """Next time this clock time comes round (India time), at least 20 min from now. Used for US-evening YouTube posts."""
+    h, m = map(int, hhmm.split(":"))
+    now = dt.datetime.now(IST)
+    t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    if t < now + dt.timedelta(minutes=20):
+        t += dt.timedelta(days=1)
+    return t.astimezone(dt.timezone.utc)
+
+
 def seconds_of(ep, cfg, workdir):
     voices = synthesize([b["say"] for b in ep["beats"]], cfg["voice"], os.path.join(workdir, "..", "voice_cache"))
     return plan(ep["beats"], voices, False, "x")[1]
@@ -74,6 +84,7 @@ def main():
     hist = load_hist()
     today = dt.datetime.now(IST).date()
     times = cfg.get("posting_times_ist", ["18:00", "13:00", "20:30"])
+    yt_times = cfg.get("youtube_times_ist") or times
     jobs = [("long", i) for i in range(cfg.get("long_videos_per_day", 1))] + \
            [("short", i) for i in range(cfg.get("shorts_per_day", 2))]
     if a.only > 0:
@@ -90,6 +101,7 @@ def main():
 
     for n, (kind, i) in enumerate(jobs):
         when = None if a.now else publish_time(today, times[n % len(times)])
+        yt_when = None if a.now else next_time(yt_times[n % len(yt_times)])
         topic = long_topics[i % len(long_topics)] if kind == "long" else short_topics[i % len(short_topics)]
         name = f"{n + 1}_{kind}"
         wd = os.path.join(out_root, name)
@@ -122,7 +134,8 @@ def main():
             meta = meta_for(ep, vertical)
             with open(os.path.join(wd, "upload_info.txt"), "w") as f:
                 f.write(f"TITLE: {meta['youtube_title']}\n\nPOST AT (India time): "
-                        f"{when.astimezone(IST).strftime('%Y-%m-%d %H:%M') if when else 'now'}\n\n"
+                        f"{when.astimezone(IST).strftime('%Y-%m-%d %H:%M') if when else 'now'}\n"
+                        f"YOUTUBE AT (India time): {yt_when.astimezone(IST).strftime('%Y-%m-%d %H:%M') if yt_when else 'now'}\n\n"
                         f"DESCRIPTION:\n{meta['description_full']}\n\nTAGS: {', '.join(meta['tags'])}\n")
             if not a.no_upload and not a.demo:
                 if cfg["facebook"].get("enabled") and os.environ.get("FB_PAGE_TOKEN"):
@@ -139,7 +152,7 @@ def main():
                 elif cfg["youtube"]["mode"] == "auto" and os.environ.get("YT_REFRESH_TOKEN"):
                     try:
                         from life import publish_youtube as YT
-                        YT.upload(mp4, thumb, meta, when, cfg, "en")
+                        YT.upload(mp4, thumb, meta, yt_when, cfg, "en")
                         yt_done += 1
                     except Exception as e:
                         print("   YouTube failed:", str(e)[:300]); failures += 1

@@ -119,10 +119,11 @@ def _groq(prompt, model, key):
 def ask_llm(prompt, cfg):
     errs = []
     if os.environ.get("GEMINI_API_KEY"):
-        try:
-            return _clean_json(_gemini(prompt, cfg["script_ai"]["gemini_models"], os.environ["GEMINI_API_KEY"]))
-        except Exception as e:
-            errs.append(str(e))
+        for _ in range(2):          # the AI sometimes returns broken JSON; asking again usually fixes it
+            try:
+                return _clean_json(_gemini(prompt, cfg["script_ai"]["gemini_models"], os.environ["GEMINI_API_KEY"]))
+            except Exception as e:
+                errs.append(str(e)[:200])
     if os.environ.get("GROQ_API_KEY"):
         try:
             return _clean_json(_groq(prompt, cfg["script_ai"]["groq_model"], os.environ["GROQ_API_KEY"]))
@@ -165,7 +166,7 @@ def validate(ep, short=False):
         if not ep.get(k):
             raise ValueError(f"missing {k}")
     ep["beats"] = [fix_beat(b) for b in ep["beats"] if str(b.get("say", "")).strip()]
-    if len(ep["beats"]) < (6 if short else 40):
+    if len(ep["beats"]) < (6 if short else 20):     # long scripts that come back short are extended later
         raise ValueError(f"too few beats ({len(ep['beats'])})")
     ep.setdefault("youtube_title", ep["title"])
     ep["youtube_title"] = ep["youtube_title"][:100]
@@ -213,8 +214,11 @@ Return ONLY JSON:
   "beats": [ ...beats... ]
 }}"""
     ep = validate(ask_llm(prompt, cfg))
-    if words(ep) < min_words * 0.8:
-        ep = extend(ep, cfg, min_words - words(ep))
+    for _ in range(2):              # top up a script that came back too short
+        if words(ep) >= min_words * 0.8 and len(ep["beats"]) >= 40:
+            break
+        print(f"   script short ({words(ep)} words, {len(ep['beats'])} beats) - adding more")
+        ep = extend(ep, cfg, max(300, min_words - words(ep)))
     return ep
 
 
@@ -276,11 +280,20 @@ def is_duplicate(ep, history):
 
 def write_unique(kind, topic, history, cfg):
     last = None
-    for attempt in range(3):
-        ep = write_long(topic, history, cfg, cfg.get("min_words", 1750)) if kind == "long" \
-            else write_short(topic, history, cfg)
+    err = None
+    for attempt in range(4):
+        try:
+            ep = write_long(topic, history, cfg, cfg.get("min_words", 1750)) if kind == "long" \
+                else write_short(topic, history, cfg)
+        except Exception as e:        # broken or too-short script: try again instead of losing the video
+            err = e
+            print(f"   script attempt {attempt + 1} failed: {str(e)[:200]} - trying again")
+            time.sleep(10)
+            continue
         print(f"   script attempt {attempt + 1}: '{ep['title']}' - {words(ep)} words, {len(ep['beats'])} beats")
         last = ep
         if not is_duplicate(ep, history):
             return ep
+    if last is None:
+        raise err
     return last

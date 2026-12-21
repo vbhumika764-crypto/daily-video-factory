@@ -372,7 +372,6 @@ PALETTE = ["#2E6BE6", "#E8484F", "#16A35A", "#8045D0", "#EE8A1C", "#E0479E", "#0
            "#4F46E5", "#DC2626", "#0891B2", "#65A30D", "#C2410C", "#9333EA", "#DB2777", "#1D4ED8",
            "#B45309", "#047857", "#BE185D", "#7C3AED"]
 LOOKS = {
-    "leo": ["tuft", "spiky", "headphones", "beanie", "cap"],
     "max": ["cap", "beanie", "headphones", "spiky"],
     "mia": ["ponytail", "longhair", "bun", "pigtails", "bow"],
     "ivy": ["bun", "longhair", "pigtails", "bow", "ponytail"],
@@ -380,17 +379,19 @@ LOOKS = {
     "rex": ["tie"],               # the boss always keeps his tie
     "kai": ["curly"],             # Kai always has curly hair
 }
-FIXED = {"sam": ("#22252A", "classic")}   # the classic black stickman never changes
+FIXED = {"leo": ("#2E6BE6", "tuft"),      # Leo is the channel's face - always the same blue look
+         "sam": ("#22252A", "classic")}   # the classic black stickman never changes
 
 
 def restyle(seed):
-    """Give the cast a new look (colours, hair/hats, line weight, head size) for one video.
+    """Give the cast a new look (colours, hair/hats, line weight, head size) for one video - except Leo,
+    who always looks the same so viewers recognise the channel (like big animated channels do).
     Names and roles stay the same, so stories still make sense; the same seed gives the same look."""
     import random
     global HEAD_R
     rnd = random.Random(seed)
-    names = ["leo", "mia", "max", "sage", "rex", "ivy", "kai"]
-    cols = rnd.sample(PALETTE, len(names))
+    names = ["mia", "max", "sage", "rex", "ivy", "kai"]
+    cols = rnd.sample([c for c in PALETTE if c != "#2E6BE6"], len(names))
     used = set()
     for name, col in zip(names, cols):
         opts = [d for d in LOOKS[name] if d not in used] or LOOKS[name]
@@ -401,4 +402,4 @@ def restyle(seed):
         CAST[name] = dict(_BASE[name], color=c, detail=d)
     STYLE["lw"] = rnd.choice([6.5, 7.5, 8.0, 9.0])
     HEAD_R = rnd.choice([42, 46, 50])
-    return {n: (CAST[n]["color"], CAST[n]["detail"]) for n in names}
+    return {n: (CAST[n]["color"], CAST[n]["detail"]) for n in ["leo"] + names}

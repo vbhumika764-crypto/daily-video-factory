@@ -12,13 +12,16 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import sys
 import traceback
+import zlib
 
 import yaml
 
 from life import script as S
 from life import topics as T
+from life import cast as CASTMOD
 from life.render import render, thumbnail, plan
 from life.thumb_v import thumbnail_vertical
 from life.voice import synthesize
@@ -63,11 +66,33 @@ def seconds_of(ep, cfg, workdir):
     return plan(ep["beats"], voices, False, "x")[1]
 
 
+BASE_TAGS = ["#psychology", "#overthinking", "#selfimprovement", "#introvert", "#mindset",
+             "#personalgrowth", "#humanlessons"]
+
+
+def _hashtag(t):
+    t = re.sub(r"[^0-9A-Za-z_]", "", str(t))
+    return "#" + t.lower() if len(t) >= 3 else None
+
+
+def hashtags_for(ep, short):
+    """10-12 clean hashtags: #shorts first for Shorts, then the video's own, then the channel's."""
+    desc = ep.get("description", "")
+    found = list(ep.get("hashtags") or []) + re.findall(r"#\w+", desc)
+    out = ["#shorts"] if short else []
+    for t in found + BASE_TAGS:
+        h = _hashtag(t)
+        if h and h not in out:
+            out.append(h)
+    return out[:12]
+
+
 def meta_for(ep, short):
     tags = [t.strip("# ") for t in ep.get("tags", []) if t][:15]
-    desc = ep.get("description", "").strip()
-    if short and "#shorts" not in desc.lower():
-        desc += "\n\n#shorts"
+    desc = re.sub(r"(?:\s*#\w+)+\s*$", "", ep.get("description", "").strip()).strip()   # move loose hashtags to the end line
+    footer = ("\U0001F449 New psychology & life lessons every day. "
+              "Subscribe so you don't miss the next one.")
+    desc = desc + "\n\n" + footer + "\n\n" + " ".join(hashtags_for(ep, short))
     return {"youtube_title": ep.get("youtube_title", ep["title"]), "fb_title": ep["title"],
             "description_full": desc, "tags": tags}
 
@@ -114,6 +139,8 @@ def main():
             else:
                 ep = S.write_unique(kind, topic, hist, cfg)
             vertical = kind == "short"
+            look = CASTMOD.restyle(zlib.crc32((ep["title"] + str(today)).encode()))
+            print(f"   new look: Leo {look['leo'][0]} {look['leo'][1]}, Mia {look['mia'][1]}, Max {look['max'][1]}")
             if kind == "long" and not a.demo:
                 for _ in range(2):
                     secs = seconds_of(ep, cfg, wd)

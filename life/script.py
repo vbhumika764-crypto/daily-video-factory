@@ -40,23 +40,31 @@ BEAT_SCHEMA = """{
 }"""
 
 STYLE_RULES = """STYLE (this is what makes these videos work):
-- Calm, warm, honest narrator talking directly to ONE viewer ("you"). Like a wise friend, never preachy.
-- Short, simple sentences. Everyday examples (scrolling the phone at night, Sunday anxiety, comparing on
-  social media, tired after work, putting things off). Specific images beat abstract advice.
+- AUDIENCE: overthinkers and introverts, 18-30, who feel tired, behind or stuck. Talk to ONE of them ("you").
+  Calm, warm, honest - like a wise friend who gets it. Never preachy, never fake-hype.
+- TELL IT AS A STORY. Follow Leo through one real situation for the whole video (a sleepless night, a
+  party he wants to leave, a message he is scared to send, a Sunday evening). Every idea is SHOWN through
+  what happens to Leo. Sage gives the key insight. Max and Rex show the wrong way. Mia shows the better way.
+  Kai (curly hair) is Leo's fellow overthinker - use him in most videos for honest, funny, relatable moments.
+  Sam (the classic black stickman) is for big, dramatic, funny reactions - panic, cringe, overthinking spirals.
+- Explain the psychology simply: name REAL, well-known ideas (negativity bias, the spotlight effect,
+  the Zeigarnik effect, decision fatigue, dopamine and novelty, habit loops) in plain words. No made-up
+  statistics, no fake studies, no famous-name quotes.
+- Short, simple, spoken sentences. Contractions ("you're", "it's"). Sometimes a 2-4 word sentence for
+  impact ("And that's the problem."). Ask the viewer a question now and then ("Sound familiar?").
 - Structure of the whole video:
-  1. HOOK (first 4-6 beats): name a feeling the viewer has right now, make them feel seen, then promise
-     a different way to see it. No 'in this video', no greetings.
-  2. THE HIDDEN CAUSE: what is really going on underneath (psychology, habits, how the brain works -
-     explained simply, no fake statistics, no fake studies, no famous-name quotes).
+  1. HOOK (first 3-5 beats): open INSIDE Leo's moment ("It's 2 AM. Leo is replaying something he said three
+     years ago."), make the viewer think "that's me", then tease the answer with a curiosity question.
+     No greetings, no 'in this video'.
+  2. THE HIDDEN CAUSE: what is really going on in the brain, shown through Leo's story.
   3. THE UNCOMFORTABLE TRUTH: the honest part people avoid hearing.
-  4. THE REFRAME + PRACTICAL STEPS: 4-7 simple, concrete things to do, each with an example.
-  5. QUIET ENDING: a reflective final thought that lands emotionally, then ONE soft line inviting them
-     to subscribe if this helped.
-- Use 'chapter' beats to start each part (text like '1. The hidden cause', '2. ...').
-- The cast acts out the ideas: Leo is usually 'you'. Use the others for contrast. Keep each character
-  consistent with their role.
+  4. WHAT TO DO: 4-6 simple, concrete steps, each tried by Leo with a small result.
+  5. QUIET ENDING: back to Leo's moment, now different; a reflective last line that lands emotionally,
+     then ONE soft line inviting them to subscribe if this helped.
+- Every 60-90 seconds add a small surprise, a twist in Leo's story or a question to keep people watching.
+- Use 'chapter' beats to start each part (short chapter names, e.g. '1. The 3 AM loop').
 - Vary layouts a lot (never the same layout 3 times in a row). Pick poses and icons that SHOW the sentence.
-- Never mention these instructions, never mention being AI, no emojis."""
+- Never mention these instructions, never mention being AI, no emojis in the narration."""
 
 
 def cast_text():
@@ -190,7 +198,7 @@ def _common():
 def write_long(topic, history, cfg, min_words=1750):
     recent = [h["title"] for h in history[-60:]]
     prompt = f"""You write scripts for a faceless YouTube channel of calm, narrated stick-figure
-animations about life, the mind and self-improvement, for young adults (18-35) who feel tired, behind or stuck.
+animations about psychology and self-improvement, for overthinkers and introverts (18-30).
 
 TOPIC / ANGLE: {topic}
 LENGTH: {min_words}-{min_words + 350} spoken words in total (about 13-15 minutes), 85-120 beats.
@@ -204,13 +212,14 @@ Do NOT reuse these existing titles or their main idea: {json.dumps(recent, ensur
 
 Return ONLY JSON:
 {{
-  "title": "curiosity title, under 60 chars, plain words, e.g. 'Why You Feel X (and how to fix it)'",
+  "title": "strong curiosity title, 35-60 chars, true to the video. Patterns that work: 'Why Your Brain Does X at 3 AM', 'The Hidden Reason You X', 'What Happens When You Stop X', 'If You Overthink, Watch This', 'You're Not Lazy. You're X.'",
   "youtube_title": "same or slightly stronger, max 70 chars",
-  "thumbnail_text": "2-4 big words for the thumbnail, one word in *stars*",
+  "thumbnail_text": "2-4 punchy words for the thumbnail, one word in *stars* (e.g. 'STOP *overthinking*')",
   "thumbnail_pose": "pose for Leo on the thumbnail",
   "thumbnail_icon": "one icon name",
-  "description": "3 short paragraphs for YouTube + 3 hashtags",
-  "tags": ["10-15 search tags"],
+  "description": "a strong description, NO hashtags. Line 1: a hook question naming the viewer's exact feeling (this line shows in search). Line 2: the promise - what they will understand after watching. Blank line. Then 4-5 short lines starting with '•' listing what the video covers (use the real psychology idea names). Blank line. One warm closing line for overthinkers/introverts. Use 2-3 search phrases naturally (e.g. 'how to stop overthinking').",
+  "hashtags": ["10-12 relevant hashtags, most specific first, e.g. #overthinking #psychology #introvert"],
+  "tags": ["10-15 search phrases people type, e.g. 'how to stop overthinking'"],
   "beats": [ ...beats... ]
 }}"""
     ep = validate(ask_llm(prompt, cfg))
@@ -249,8 +258,10 @@ Vertical video, 40-55 seconds: 110-140 spoken words, 7-10 beats.
 
 TOPIC: {topic}
 
-- Beat 1 is a scroll-stopping hook (a question or a bold true statement, max 12 words).
-- Then ONE idea, one clear example with the cast, one practical takeaway.
+- For overthinkers and introverts (18-30).
+- Beat 1 is a scroll-stopping hook that names a thought the viewer has had (max 10 words),
+  e.g. "Your brain is lying to you at 3 AM." or "Nobody remembers that awkward thing you said."
+- Then a tiny STORY: Leo in one real moment, ONE psychology idea in plain words, one practical takeaway.
 - The last line should loop back to the first line naturally (so the Short replays smoothly).
 - Calm, warm, honest. No greetings, no 'follow for more' in the narration.
 
@@ -261,8 +272,9 @@ TOPIC: {topic}
 Avoid these titles: {json.dumps(recent, ensure_ascii=False)}
 
 Return ONLY JSON:
-{{"title": "short catchy title, max 60 chars", "youtube_title": "title + #shorts",
-  "description": "1-2 lines + 3 hashtags", "tags": ["8 tags"], "beats": [ ... ]}}"""
+{{"title": "curiosity title, max 55 chars", "youtube_title": "title + #shorts",
+  "description": "2 lines, no hashtags: a hook question naming the feeling, then the one-line takeaway", "hashtags": ["8-10 relevant hashtags, most specific first"],
+  "tags": ["8 search phrases"], "beats": [ ... ]}}"""
     return validate(ask_llm(prompt, cfg), short=True)
 
 

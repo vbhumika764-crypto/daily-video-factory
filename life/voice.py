@@ -1,13 +1,14 @@
 """
 Narrator voice - free.
-1st choice: Kokoro (open-source neural voice, runs offline, very natural).
-2nd choice: Microsoft Edge neural voice (edge-tts, needs internet).
+1st choice: Microsoft Edge neural voice "Andrew" (edge-tts) - the most human-sounding free voice.
+2nd choice: Kokoro (open-source neural voice, runs offline).
 Last resort: espeak-ng (robotic, but the pipeline never stops).
 """
 import asyncio
 import hashlib
 import os
 import subprocess
+import time
 import wave
 
 import numpy as np
@@ -103,30 +104,62 @@ def _espeak_say(text, out):
     os.remove(tmp)
 
 
+def _add_pause(path, say):
+    """Human-like pauses: a little longer after a question, a '...' or a short punchy line."""
+    s = say.strip()
+    extra = 0.0
+    if s.endswith("?"):
+        extra += 0.35
+    if s.endswith("...") or s.endswith("…"):
+        extra += 0.3
+    if 0 < len(s.split()) <= 6:
+        extra += 0.25
+    if extra:
+        pcm, sr = read_wav(path)
+        write_wav(path, np.concatenate([pcm, np.zeros(int(sr * extra), np.float32)]), sr)
+
+
+def _say(eng, t, vc, p):
+    if eng == "kokoro":
+        _kokoro_say(t, vc, p)
+    elif eng == "edge":
+        last = None
+        for k in range(3):                      # Microsoft sometimes refuses a request for a moment
+            try:
+                _edge_say(t, vc, p); return
+            except Exception as e:
+                last = e; time.sleep(3 * (k + 1))
+        raise last
+    else:
+        _espeak_say(t, p)
+
+
 def synthesize(texts, vc, cache_dir, engine=None):
-    """texts -> list of (wav_path, seconds). engine: 'kokoro' | 'edge' | 'espeak' (None = config order)."""
+    """texts -> list of (wav_path, seconds). engine: 'kokoro' | 'edge' | 'espeak' (None = config order).
+    One video always uses ONE voice: if an engine fails on any line, the whole video is redone
+    with the next engine, so the voice never changes halfway through."""
     os.makedirs(cache_dir, exist_ok=True)
-    order = [engine] if engine else vc.get("engines", ["kokoro", "edge", "espeak"])
-    out = []
-    for i, t in enumerate(texts):
-        p = os.path.join(cache_dir, _hash(t, vc.get("kokoro_voice"), vc.get("kokoro_speed"), order[0]) + ".wav")
-        if not os.path.exists(p):
-            done = False
-            for eng in order:
-                try:
-                    if eng == "kokoro":
-                        _kokoro_say(t, vc, p)
-                    elif eng == "edge":
-                        _edge_say(t, vc, p)
-                    else:
-                        _espeak_say(t, p)
-                    done = True
-                    break
-                except Exception as e:
-                    print(f"   voice engine {eng} failed: {str(e)[:120]}")
-            if not done:
-                _espeak_say(t, p)
-        out.append((p, wav_duration(p)))
-        if (i + 1) % 20 == 0:
-            print(f"   voice {i + 1}/{len(texts)}")
-    return out
+    order = [engine] if engine else vc.get("engines", ["edge", "kokoro", "espeak"])
+    for eng in order:
+        vid = vc.get("edge_voice") if eng == "edge" else vc.get("kokoro_voice") if eng == "kokoro" else "espeak"
+        out = []
+        try:
+            for i, t in enumerate(texts):
+                p = os.path.join(cache_dir, _hash(t, eng, vid, vc.get("kokoro_speed"), vc.get("edge_rate")) + ".wav")
+                if not os.path.exists(p):
+                    _say(eng, t, vc, p)
+                    _add_pause(p, t)
+                out.append((p, wav_duration(p)))
+                if (i + 1) % 20 == 0:
+                    print(f"   voice {i + 1}/{len(texts)} ({eng})")
+            return out
+        except Exception as e:
+            print(f"   voice engine {eng} failed: {str(e)[:150]} - using the next voice for the whole video")
+    return [(_espeak_fallback(t, cache_dir)) for t in texts]
+
+
+def _espeak_fallback(t, cache_dir):
+    p = os.path.join(cache_dir, _hash(t, "espeak-final") + ".wav")
+    if not os.path.exists(p):
+        _espeak_say(t, p)
+    return p, wav_duration(p)

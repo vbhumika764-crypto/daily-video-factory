@@ -2,8 +2,8 @@
 Eye-catching thumbnails (YouTube 1280x720 and Shorts/Reels 1080x1920).
 
 What makes animated-channel thumbnails get clicked:
-- one bold background colour with a light "burst" behind the characters
-- 2-4 HUGE words, white with a thick black outline, one word in yellow
+- clean white background (matches the videos)
+- 2-4 HUGE bold black words, the key word in red
 - Leo (always the same look = the channel's face) big and expressive,
   plus 1-2 other stick figures reacting to him
 - every character has a white "sticker" outline so it pops off the background
@@ -148,13 +148,8 @@ def _big_text(c, text, x, y, max_w, max_h, size, align="left"):
         tx = x if align == "left" else x - width / 2
         for p, is_hot in parts:
             c.move_to(tx, ty)
-            c.text_path(p)
-            c.set_line_join(1)
-            c.set_source_rgb(*BLACK)
-            c.set_line_width(size * 0.16)
-            c.stroke_preserve()
-            c.set_source_rgb(*(YELLOW if is_hot else WHITE))
-            c.fill()
+            c.set_source_rgb(*(RED if is_hot else BLACK))
+            c.show_text(p)
             tx += c.text_extents(p)[4]
         ty += lh
 
@@ -236,12 +231,10 @@ def thumbnail_wide(ep, path, seed=0):
     rnd = _rnd(ep)
     s = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
     c = cairo.Context(s)
-    bg, burst = BACKGROUNDS[rnd.randrange(len(BACKGROUNDS))]
-    c.set_source_rgb(*hexrgb(bg))
+    c.set_source_rgb(*WHITE)
     c.paint()
     text_left = rnd.random() < 0.6
     cx = 935 if text_left else 345                       # centre of the character group
-    _burst(c, cx, 420, 760, hexrgb(burst))
     k = rnd.choice([1, 2, 2])
     comps = _companions(ep, rnd, k)
     leo_pose = ep.get("thumbnail_pose") if ep.get("thumbnail_pose") in C.POSES else rnd.choice(["think", "scared", "sad", "shrug"])
@@ -272,10 +265,8 @@ def thumbnail_tall(ep, path, seed=0):
     rnd = _rnd(ep)
     s = cairo.ImageSurface(cairo.FORMAT_RGB24, W, H)
     c = cairo.Context(s)
-    bg, burst = BACKGROUNDS[rnd.randrange(len(BACKGROUNDS))]
-    c.set_source_rgb(*hexrgb(bg))
+    c.set_source_rgb(*WHITE)
     c.paint()
-    _burst(c, W / 2, 1250, 1300, hexrgb(burst))
     text = _words(ep)
     if ep.get("title", "").upper().startswith("QUIZ") or "?" in ep.get("title", ""):
         text = text if text.endswith("?") else text + "?"

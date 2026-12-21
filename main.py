@@ -24,6 +24,7 @@ from life import topics as T
 from life import cast as CASTMOD
 from life.render import render, thumbnail, plan
 from life.thumb_v import thumbnail_vertical
+from life.thumbs import thumbnail_wide, thumbnail_tall
 from life.voice import synthesize
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -154,9 +155,13 @@ def main():
                           max_seconds=cfg.get("short_max_seconds", 58) if vertical else None)
             thumb = os.path.join(wd, "thumbnail.jpg")
             try:
-                (thumbnail_vertical if vertical else thumbnail)(ep, thumb)
+                (thumbnail_tall if vertical else thumbnail_wide)(ep, thumb)
             except Exception as e:
-                print("   thumbnail failed:", str(e)[:200]); thumb = None
+                print("   new thumbnail failed, using simple one:", str(e)[:200])
+                try:
+                    (thumbnail_vertical if vertical else thumbnail)(ep, thumb)
+                except Exception as e:
+                    print("   thumbnail failed:", str(e)[:200]); thumb = None
             json.dump(ep, open(os.path.join(wd, "script.json"), "w"), ensure_ascii=False, indent=1)
             meta = meta_for(ep, vertical)
             with open(os.path.join(wd, "upload_info.txt"), "w") as f:

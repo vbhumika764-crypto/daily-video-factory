@@ -99,6 +99,79 @@ def pose_angles(pose, t):
     return P
 
 
+# outfits that match each role (everyone else stays a plain stick figure)
+OUTFIT = {"kai": "hoodie",      # the curly introvert friend - comfy hoodie
+          "sam": "tee",         # the classic stickman - plain T-shirt
+          "sage": "cardigan",   # the wise mentor - long open cardigan with buttons
+          "rex": "suit"}        # the boss - office jacket, white shirt and tie
+
+
+def _body_path(ctx, L, sleeve, extra):
+    """Clothing silhouette in torso space (neck at 0,0, hip at 0,L)."""
+    bot = L - 6 + extra
+    ctx.new_path()
+    ctx.move_to(-9, 4)
+    ctx.curve_to(-4, 11, 4, 11, 9, 4)
+    ctx.line_to(24, 9)
+    ctx.line_to(30 + sleeve * 0.15, 28 + sleeve)
+    ctx.line_to(20, 33 + sleeve)
+    ctx.curve_to(20, 60, 21, bot - 24, 22, bot)
+    ctx.curve_to(8, bot + 4, -8, bot + 4, -22, bot)
+    ctx.curve_to(-21, bot - 24, -20, 60, -20, 33 + sleeve)
+    ctx.line_to(-30 - sleeve * 0.15, 28 + sleeve)
+    ctx.line_to(-24, 9)
+    ctx.close_path()
+
+
+def _shirt(ctx, nx, ny, hip_y, col, lw, kind="tee"):
+    """Draw the role outfit over the stick torso: light fill in the character's colour, thin outline."""
+    L = math.hypot(nx, hip_y - ny)
+    ang = math.atan2(-nx, hip_y - ny)              # rotate so the torso points straight down
+    ow = max(3.0, lw * 0.55)
+    fill = tint(col, 0.5)
+    sleeve, extra = {"tee": (4, 0), "hoodie": (14, 4), "cardigan": (12, 16), "suit": (12, 4)}.get(kind, (4, 0))
+    ctx.save()
+    ctx.translate(nx, ny)
+    ctx.rotate(ang)
+    if kind == "hoodie":                               # hood resting behind the neck
+        ctx.move_to(-20, 8); ctx.curve_to(-22, -8, 22, -8, 20, 8); ctx.close_path()
+        fill_now(ctx, fill)
+        ctx.move_to(-20, 8); ctx.curve_to(-22, -8, 22, -8, 20, 8)
+        stroke_on(ctx, 1, col, ow)
+    _body_path(ctx, L, sleeve, extra)
+    fill_now(ctx, (1, 1, 1) if kind == "suit" else fill)
+    if kind == "suit":                                 # jacket panels over a white shirt
+        bot = L - 2 + extra
+        for sd in (-1, 1):
+            ctx.move_to(sd * 9, 4); ctx.line_to(sd * 24, 9); ctx.line_to(sd * (30 + sleeve * 0.15), 28 + sleeve)
+            ctx.line_to(sd * 20, 33 + sleeve); ctx.curve_to(sd * 20, 60, sd * 21, bot - 24, sd * 22, bot - 4)
+            ctx.line_to(sd * 4, bot); ctx.line_to(sd * 4, 46); ctx.line_to(sd * 9, 4); ctx.close_path()
+            fill_now(ctx, col)
+        for sd in (-1, 1):                             # lapels
+            ctx.move_to(sd * 9, 4); ctx.line_to(sd * 15, 24); ctx.line_to(sd * 4, 46)
+            stroke_on(ctx, 1, tint(col, 0.45), 3)
+    _body_path(ctx, L, sleeve, extra)
+    stroke_on(ctx, 1, col, ow)
+    bot = L - 6 + extra
+    if kind == "hoodie":                               # drawstrings + front pocket
+        for sd in (-6, 6):
+            ctx.move_to(sd, 9); ctx.line_to(sd, 30)
+            stroke_on(ctx, 1, col, 2.5)
+        ctx.move_to(-14, bot - 30); ctx.line_to(14, bot - 30); ctx.line_to(17, bot - 8)
+        ctx.move_to(-14, bot - 30); ctx.line_to(-17, bot - 8)
+        stroke_on(ctx, 1, col, 3)
+    elif kind == "cardigan":                           # open front + buttons over an inner shirt
+        ctx.move_to(-9, 6); ctx.line_to(-3, bot + 2); ctx.line_to(3, bot + 2); ctx.line_to(9, 6); ctx.close_path()
+        fill_now(ctx, (1, 1, 1))
+        ctx.move_to(-9, 6); ctx.line_to(-3, bot + 2)
+        ctx.move_to(9, 6); ctx.line_to(3, bot + 2)
+        stroke_on(ctx, 1, col, 3)
+        for by in (30, 52, 74):
+            ctx.arc(-10, by * (bot / 100.0), 3.2, 0, 2 * math.pi)
+            fill_now(ctx, col)
+    ctx.restore()
+
+
 def draw_person(ctx, name, x, y, scale=1.0, facing=1, pose="stand", t=0.0, appear=1.0, seed=0):
     """Draw a cast member. appear 0..1 pops them in."""
     info = CAST.get(name, CAST["crowd"])
@@ -143,14 +216,22 @@ def draw_person(ctx, name, x, y, scale=1.0, facing=1, pose="stand", t=0.0, appea
     ctx.line_to(nx, ny)
     stroke_on(ctx, 1, col, lw)
     sh_x, sh_y = nx * 0.92, ny + 14
+    dressed = STYLE.get("outfit", True) and name in OUTFIT
+    if dressed:                                   # arms first, then the outfit on top: arms come out of the sleeves
+        _limb(ctx, sh_x, sh_y, P["ba"][0], P["ba"][1], UPPER, LOWER)
+        stroke_on(ctx, 1, col, lw)
+        ax, ay = _limb(ctx, sh_x, sh_y, P["fa"][0], P["fa"][1], UPPER, LOWER)
+        stroke_on(ctx, 1, col, lw)
+        _shirt(ctx, nx, ny, hip_y, col, lw, OUTFIT[name])
     if info["detail"] == "tie":
         tx, ty = nx * 0.95 + 2, ny + 6
         ctx.move_to(tx, ty); ctx.line_to(tx - 9, ty + 12); ctx.line_to(tx - 3, ty + 52)
         ctx.line_to(tx + 3, ty + 62); ctx.line_to(tx + 9, ty + 50); ctx.line_to(tx + 9, ty + 12); ctx.close_path()
-        fill_now(ctx, col)
+        fill_now(ctx, (0.75, 0.12, 0.15) if dressed else col)
     # back arm (behind)
-    _limb(ctx, sh_x, sh_y, P["ba"][0], P["ba"][1], UPPER, LOWER)
-    stroke_on(ctx, 1, col, lw)
+    if not dressed:
+        _limb(ctx, sh_x, sh_y, P["ba"][0], P["ba"][1], UPPER, LOWER)
+        stroke_on(ctx, 1, col, lw)
     # head
     hx = nx + math.sin(P["lean"]) * (HEAD_R + 6) + 4
     hy = ny - HEAD_R - 6 + P["head_drop"]
@@ -166,8 +247,9 @@ def draw_person(ctx, name, x, y, scale=1.0, facing=1, pose="stand", t=0.0, appea
     _detail_front(ctx, info["detail"], col, t)
     ctx.restore()
     # front arm
-    ax, ay = _limb(ctx, sh_x, sh_y, P["fa"][0], P["fa"][1], UPPER, LOWER)
-    stroke_on(ctx, 1, col, lw)
+    if not dressed:
+        ax, ay = _limb(ctx, sh_x, sh_y, P["fa"][0], P["fa"][1], UPPER, LOWER)
+        stroke_on(ctx, 1, col, lw)
     if pose == "phone":
         ctx.save(); ctx.translate(ax + 6, ay - 18); ctx.rotate(-0.25)
         draw_icon(ctx, "phone", 0, 0, 0.2, 1.0, 4.0)
@@ -261,38 +343,16 @@ def _detail_front(ctx, d, col, t):
         ctx.move_to(r * 0.6, -r * 0.3); ctx.line_to(r * 1.55, -r * 0.18)
         stroke_on(ctx, 1, col, 10)
     elif d == "glasses":
-        beard = tint(col, 0.35)                       # soft, lighter beard in his own colour
-        # grey side hair
-        for side in (-1, 1):
-            ctx.move_to(side * r * 0.92, -r * 0.05)
-            ctx.curve_to(side * r * 1.08, -r * 0.45, side * r * 0.95, -r * 0.8, side * r * 0.7, -r * 0.95)
-            stroke_on(ctx, 1, beard, 9)
-        # full, rounded beard below the mouth, from ear to ear
-        ctx.move_to(-r * 0.86, r * 0.05)
-        ctx.curve_to(-r * 0.95, r * 0.75, -r * 0.55, r * 1.35, r * 0.05, r * 1.48)
-        ctx.curve_to(r * 0.65, r * 1.42, r * 1.0, r * 0.8, r * 0.92, r * 0.02)
-        ctx.curve_to(r * 0.8, r * 0.45, r * 0.55, r * 0.72, r * 0.32, r * 0.7)
-        ctx.curve_to(r * 0.15, r * 0.82, -r * 0.1, r * 0.82, -r * 0.25, r * 0.7)
-        ctx.curve_to(-r * 0.5, r * 0.72, -r * 0.75, r * 0.45, -r * 0.86, r * 0.05)
-        ctx.close_path()
-        fill_now(ctx, beard)
-        # little curls inside the beard for texture
-        for bx, by in ((-r * 0.45, r * 1.0), (r * 0.05, r * 1.2), (r * 0.55, r * 0.98)):
-            ctx.move_to(bx - 7, by); ctx.curve_to(bx - 3, by + 6, bx + 3, by + 6, bx + 7, by)
-            stroke_on(ctx, 1, col, 2.6)
-        # moustache
-        for side in (-1, 1):
-            mx0 = 16
-            ctx.move_to(mx0, r * 0.3)
-            ctx.curve_to(mx0 + side * 10, r * 0.18, mx0 + side * 20, r * 0.22, mx0 + side * 26, r * 0.42)
-            stroke_on(ctx, 1, beard, 8)
-        # round glasses + bushy eyebrows
+        # minimal line-art: one beard line along the jaw, a simple moustache, round glasses
+        ctx.move_to(-r * 0.72, r * 0.3)
+        ctx.curve_to(-r * 0.55, r * 0.95, r * 0.75, r * 0.95, r * 0.85, r * 0.3)
+        stroke_on(ctx, 1, col, 4.5)
+        ctx.move_to(r * 0.05, r * 0.42)                  # moustache: one soft curve
+        ctx.curve_to(r * 0.25, r * 0.28, r * 0.45, r * 0.28, r * 0.62, r * 0.42)
+        stroke_on(ctx, 1, col, 5)
         for gx in (2, 28):
             ctx.arc(gx, -6, 13, 0, 2 * math.pi)
             stroke_on(ctx, 1, INK, 3.4)
-        for gx in (2, 28):
-            ctx.move_to(gx - 11, -24); ctx.curve_to(gx - 4, -30, gx + 4, -30, gx + 11, -25)
-            stroke_on(ctx, 1, beard, 6)
     elif d == "classic":                              # big expressive eyes, classic stickman look
         for ex_ in (2, 30):
             ctx.save(); ctx.translate(ex_, -6); ctx.scale(1.0, 1.25)
@@ -323,14 +383,13 @@ def _detail_front(ctx, d, col, t):
         for side in (-1, 1):
             ctx.rectangle(side * r * 1.02 - 8, -r * 0.2, 16, 30); fill_now(ctx, col)
     elif d == "curly":
-        for i in range(9):                       # a big curly mop on top of the head
-            a = math.pi * (1.0 + i * 0.125)
-            rr = r * (0.98 if i % 2 else 1.08)
-            wobble_circle(ctx, math.cos(a) * rr, math.sin(a) * rr, 13 if i % 2 else 15, seed=i)
-            fill_now(ctx, col)
-        for i in range(4):
-            wobble_circle(ctx, -r * 0.45 + i * r * 0.3, -r * 1.12 - (6 if i % 2 else 0), 13, seed=20 + i)
-            fill_now(ctx, col)
+        # minimal curls: a few small open loops on top of the head, lines only
+        for k, a0 in enumerate((1.2, 1.42, 1.62, 1.82)):
+            a = math.pi * a0
+            cx_, cy_ = math.cos(a) * r * 1.02, math.sin(a) * r * 1.02
+            ctx.new_sub_path()
+            ctx.arc(cx_, cy_, 8, a + 0.6, a + 0.6 + 1.5 * math.pi)
+            stroke_on(ctx, 1, col, 4)
     elif d == "bow":
         bx, by = r * 0.55, -r * 0.85
         ctx.move_to(bx, by); ctx.line_to(bx - 16, by - 12); ctx.line_to(bx - 16, by + 12); ctx.close_path()

@@ -21,11 +21,11 @@ watermark: ""                   # e.g. "Little Life Lessons" (small grey text in
 end_text: "If this helped, *subscribe* for more."
 music_volume: 0.12
 voice:
-  engines: ["kokoro", "edge", "espeak"]
-  kokoro_voice: "am_michael"     # calm male. Others: am_adam, bm_george, af_heart (female)
+  engines: ["edge", "kokoro", "espeak"]      # edge = most human-sounding; kokoro = backup
+  edge_voice: "en-US-AndrewMultilingualNeural"   # warm, conversational male. Others: en-US-BrianMultilingualNeural, en-US-AvaMultilingualNeural (female)
+  edge_rate: "-4%"
+  kokoro_voice: "am_michael"     # backup voice
   kokoro_speed: 0.94
-  edge_voice: "en-US-AndrewNeural"
-  edge_rate: "-6%"
 
 # ---------------------------------------------------------------- AI script writer (free)
 script_ai:

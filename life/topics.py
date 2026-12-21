@@ -120,6 +120,17 @@ LONG = [
     "lessons from people at the end of their lives",
     "how to be unbothered: the quiet power of emotional control",
     "the harsh truths that will make you mentally stronger",
+    # "signs you..." / "things you do because..." (the most-clicked title style in psychology)
+    "signs you are an overthinker (and what it really means)",
+    "signs you are smarter than you think",
+    "signs you were the 'strong friend' growing up",
+    "signs you are emotionally exhausted, not lazy",
+    "things you do because you were the quiet kid",
+    "things you do because you're secretly anxious",
+    "things you do that make people trust you instantly",
+    "signs you are outgrowing the people around you",
+    "habits that show you have a deep mind",
+    "signs you are a highly sensitive person",
 ]
 
 SHORT = [
@@ -141,12 +152,26 @@ SHORT = [
     "why you pretend to be fine", "one habit that quiets your mind", "the 10-minute brain dump",
     "a psychology trick to be more likeable", "how to win any argument calmly", "the 3-second rule for confidence",
     "signs someone secretly likes you", "how to spot a manipulator", "why silence makes people talk",
+    "signs you're an overthinker", "things quiet people do", "signs you're emotionally exhausted",
+    "things you do because you're anxious", "signs you're smarter than you think", "signs of a deep thinker",
     "the 50/30/20 money rule", "why you're always broke", "one money habit for your 20s",
     "how to focus for 2 hours", "the dopamine detox", "the 1% better rule",
     "a stoic trick for stress", "be unbothered", "things to quit before 30",
     "a life lesson people learn too late", "why the right person feels calm", "how to let go",
     "how to make people respect you", "eye contact psychology", "how to remember names",
     "the power of a pause in conversation", "why people pull away", "the friendship test",
+]
+
+# Quiz Shorts get comments ("comment your answer!"), which the algorithm loves. One every day.
+QUIZ = [
+    "QUIZ: what type of overthinker are you?", "QUIZ: are you an introvert or just tired?",
+    "QUIZ: what drains your energy the most?", "QUIZ: which friend are you in your group?",
+    "QUIZ: what is your hidden strength?", "QUIZ: how do you handle stress?",
+    "QUIZ: what is your love language?", "QUIZ: are you a morning or night brain?",
+    "QUIZ: what's your procrastination style?", "QUIZ: what would you do in this situation?",
+    "QUIZ: how mentally strong are you?", "QUIZ: what is your comfort habit?",
+    "QUIZ: which door would you choose?", "QUIZ: what does your first choice say about you?",
+    "QUIZ: are you a people-pleaser?", "QUIZ: what kind of thinker are you?",
 ]
 
 
@@ -157,4 +182,8 @@ def pick(bank, used_titles_or_topics, n, seed=None):
     if len(free) < n:
         free = list(bank)
     rnd.shuffle(free)
-    return free[:n]
+    out = free[:n]
+    if bank is SHORT and n >= 3:                  # make the last Short of the day a quiz
+        quiz = [q for q in QUIZ if q.lower() not in used] or list(QUIZ)
+        out[-1] = rnd.choice(quiz)
+    return out

@@ -16,6 +16,8 @@ CAST = {
     "sage": {"color": "#8045D0", "detail": "glasses",  "role": "a wise older mentor with glasses and a beard - gives the big insight"},
     "rex":  {"color": "#EE8A1C", "detail": "tie",      "role": "the boss / the 'busy successful' person - stressed, workaholic"},
     "ivy":  {"color": "#E0479E", "detail": "bun",      "role": "Leo's sister - creative, honest, asks simple questions"},
+    "kai":  {"color": "#0EA5A4", "detail": "curly",    "role": "Leo's curly-haired friend - a fellow overthinker and introvert, funny, honest about his own struggles"},
+    "sam":  {"color": "#22252A", "detail": "classic",  "role": "a classic plain black stick figure with big expressive eyes - dramatic, funny reactions (panic, cringe, shock, overthinking spirals)"},
     "crowd": {"color": "#9AA0A6", "detail": None,      "role": "everyone else / society / other people"},
 }
 
@@ -115,7 +117,7 @@ def draw_person(ctx, name, x, y, scale=1.0, facing=1, pose="stand", t=0.0, appea
         _draw_sleeper(ctx, col, t)
         ctx.restore()
         return
-    lw = 8.0
+    lw = STYLE["lw"]
     if sitting:                                   # chair
         ctx.move_to(-46, -72); ctx.line_to(30, -72)
         ctx.move_to(-40, -72); ctx.line_to(-40, 0); ctx.move_to(24, -72); ctx.line_to(24, 0)
@@ -157,7 +159,7 @@ def draw_person(ctx, name, x, y, scale=1.0, facing=1, pose="stand", t=0.0, appea
     ctx.translate(hx, hy)
     ctx.rotate(P["head_tilt"])
     wobble_circle(ctx, 0, 0, HEAD_R, seed=len(name))
-    fill_now(ctx, tint(col, 0.86))
+    fill_now(ctx, (1, 1, 1) if info["detail"] == "classic" else tint(col, 0.86))
     wobble_circle(ctx, 0, 0, HEAD_R, seed=len(name))
     stroke_on(ctx, 1, col, lw)
     _face(ctx, P, t + seed)
@@ -221,7 +223,14 @@ def _face(ctx, P, t):
 
 
 def _detail_back(ctx, d, hx, hy, col, t):
-    if d == "ponytail":
+    if d == "longhair":
+        sw = math.sin(t * 2.5) * 3
+        for side in (-1, 1):
+            ctx.move_to(hx + side * HEAD_R * 0.55, hy - HEAD_R * 0.75)
+            ctx.curve_to(hx + side * HEAD_R * 1.25, hy - HEAD_R * 0.2, hx + side * HEAD_R * 1.15, hy + HEAD_R * 0.9 + sw,
+                         hx + side * HEAD_R * 0.95, hy + HEAD_R * 1.35 + sw)
+            stroke_on(ctx, 1, col, 10)
+    elif d == "ponytail":
         sw = math.sin(t * 3) * 6
         ctx.move_to(hx - HEAD_R * 0.7, hy - HEAD_R * 0.5)
         ctx.curve_to(hx - HEAD_R * 1.5, hy - HEAD_R * 0.6 + sw, hx - HEAD_R * 1.6, hy + HEAD_R * 0.3 + sw,
@@ -230,6 +239,10 @@ def _detail_back(ctx, d, hx, hy, col, t):
     elif d == "bun":
         wobble_circle(ctx, hx - 6, hy - HEAD_R - 14, 18, seed=3)
         fill_now(ctx, col)
+    elif d == "pigtails":
+        for side in (-1, 1):
+            wobble_circle(ctx, hx + side * HEAD_R * 1.05, hy - HEAD_R * 0.35, 15, seed=5 + side)
+            fill_now(ctx, col)
 
 
 def _detail_front(ctx, d, col, t):
@@ -248,19 +261,81 @@ def _detail_front(ctx, d, col, t):
         ctx.move_to(r * 0.6, -r * 0.3); ctx.line_to(r * 1.55, -r * 0.18)
         stroke_on(ctx, 1, col, 10)
     elif d == "glasses":
+        beard = tint(col, 0.35)                       # soft, lighter beard in his own colour
+        # grey side hair
+        for side in (-1, 1):
+            ctx.move_to(side * r * 0.92, -r * 0.05)
+            ctx.curve_to(side * r * 1.08, -r * 0.45, side * r * 0.95, -r * 0.8, side * r * 0.7, -r * 0.95)
+            stroke_on(ctx, 1, beard, 9)
+        # full, rounded beard below the mouth, from ear to ear
+        ctx.move_to(-r * 0.86, r * 0.05)
+        ctx.curve_to(-r * 0.95, r * 0.75, -r * 0.55, r * 1.35, r * 0.05, r * 1.48)
+        ctx.curve_to(r * 0.65, r * 1.42, r * 1.0, r * 0.8, r * 0.92, r * 0.02)
+        ctx.curve_to(r * 0.8, r * 0.45, r * 0.55, r * 0.72, r * 0.32, r * 0.7)
+        ctx.curve_to(r * 0.15, r * 0.82, -r * 0.1, r * 0.82, -r * 0.25, r * 0.7)
+        ctx.curve_to(-r * 0.5, r * 0.72, -r * 0.75, r * 0.45, -r * 0.86, r * 0.05)
+        ctx.close_path()
+        fill_now(ctx, beard)
+        # little curls inside the beard for texture
+        for bx, by in ((-r * 0.45, r * 1.0), (r * 0.05, r * 1.2), (r * 0.55, r * 0.98)):
+            ctx.move_to(bx - 7, by); ctx.curve_to(bx - 3, by + 6, bx + 3, by + 6, bx + 7, by)
+            stroke_on(ctx, 1, col, 2.6)
+        # moustache
+        for side in (-1, 1):
+            mx0 = 16
+            ctx.move_to(mx0, r * 0.3)
+            ctx.curve_to(mx0 + side * 10, r * 0.18, mx0 + side * 20, r * 0.22, mx0 + side * 26, r * 0.42)
+            stroke_on(ctx, 1, beard, 8)
+        # round glasses + bushy eyebrows
         for gx in (2, 28):
             ctx.arc(gx, -6, 13, 0, 2 * math.pi)
             stroke_on(ctx, 1, INK, 3.4)
-        ctx.move_to(15, -6); ctx.line_to(15, -6)
-        # beard
-        ctx.move_to(-r * 0.62, r * 0.38)
-        ctx.curve_to(-r * 0.4, r * 1.35, r * 0.9, r * 1.3, r * 0.92, r * 0.32)
-        ctx.curve_to(r * 0.6, r * 0.62, r * 0.4, r * 0.5, r * 0.3, r * 0.62)
-        ctx.curve_to(r * 0.1, r * 0.48, -r * 0.2, r * 0.5, -r * 0.62, r * 0.38)
-        ctx.close_path()
+        for gx in (2, 28):
+            ctx.move_to(gx - 11, -24); ctx.curve_to(gx - 4, -30, gx + 4, -30, gx + 11, -25)
+            stroke_on(ctx, 1, beard, 6)
+    elif d == "classic":                              # big expressive eyes, classic stickman look
+        for ex_ in (2, 30):
+            ctx.save(); ctx.translate(ex_, -6); ctx.scale(1.0, 1.25)
+            ctx.arc(0, 0, 11, 0, 2 * math.pi); ctx.restore()
+            fill_now(ctx, (1, 1, 1))
+            ctx.save(); ctx.translate(ex_, -6); ctx.scale(1.0, 1.25)
+            ctx.arc(0, 0, 11, 0, 2 * math.pi); ctx.restore()
+            stroke_on(ctx, 1, INK, 3.2)
+            ctx.arc(ex_ + 3 + math.sin(t * 1.3) * 2, -4, 5, 0, 2 * math.pi)
+            fill_now(ctx, INK)
+        for ex_ in (2, 30):
+            ctx.move_to(ex_ - 10, -26); ctx.line_to(ex_ + 9, -29 + (4 if ex_ == 2 else 0))
+            stroke_on(ctx, 1, INK, 4)
+    elif d == "spiky":
+        ctx.move_to(-r * 0.8, -r * 0.6)
+        for i, (px, py) in enumerate([(-0.6, -1.35), (-0.35, -0.95), (-0.05, -1.5), (0.2, -0.98), (0.5, -1.4), (0.75, -0.65)]):
+            ctx.line_to(r * px, r * py)
+        stroke_on(ctx, 1, col, 6)
+    elif d == "beanie":
+        ctx.move_to(-r * 0.98, -r * 0.35)
+        ctx.curve_to(-r * 0.98, -r * 1.35, r * 0.98, -r * 1.35, r * 0.98, -r * 0.35)
+        ctx.close_path(); fill_now(ctx, col)
+        ctx.rectangle(-r * 1.02, -r * 0.48, r * 2.04, r * 0.22); fill_now(ctx, tint(col, 0.45))
+        wobble_circle(ctx, 0, -r * 1.2, 9, seed=7); fill_now(ctx, col)
+    elif d == "headphones":
+        ctx.arc(0, -r * 0.05, r * 1.08, math.pi * 1.08, math.pi * 1.92)
+        stroke_on(ctx, 1, col, 7)
+        for side in (-1, 1):
+            ctx.rectangle(side * r * 1.02 - 8, -r * 0.2, 16, 30); fill_now(ctx, col)
+    elif d == "curly":
+        for i in range(9):                       # a big curly mop on top of the head
+            a = math.pi * (1.0 + i * 0.125)
+            rr = r * (0.98 if i % 2 else 1.08)
+            wobble_circle(ctx, math.cos(a) * rr, math.sin(a) * rr, 13 if i % 2 else 15, seed=i)
+            fill_now(ctx, col)
+        for i in range(4):
+            wobble_circle(ctx, -r * 0.45 + i * r * 0.3, -r * 1.12 - (6 if i % 2 else 0), 13, seed=20 + i)
+            fill_now(ctx, col)
+    elif d == "bow":
+        bx, by = r * 0.55, -r * 0.85
+        ctx.move_to(bx, by); ctx.line_to(bx - 16, by - 12); ctx.line_to(bx - 16, by + 12); ctx.close_path()
+        ctx.move_to(bx, by); ctx.line_to(bx + 16, by - 12); ctx.line_to(bx + 16, by + 12); ctx.close_path()
         fill_now(ctx, col)
-        ctx.move_to(-r * 0.5, -r * 0.85); ctx.curve_to(-r * 0.2, -r * 1.05, r * 0.2, -r * 1.05, r * 0.4, -r * 0.9)
-        stroke_on(ctx, 1, col, 5)
     elif d == "tie":
         ctx.move_to(-r * 0.75, -r * 0.7)
         for i in range(7):
@@ -288,3 +363,42 @@ def _draw_sleeper(ctx, col, t):
     ctx.save(); ctx.translate(-30 + k * 30, -150 - k * 40)
     draw_icon(ctx, "zzz", 0, 0, 0.35 + k * 0.2, 1.0, 4.0)
     ctx.restore()
+
+
+# ------------------------------------------------------------------ a fresh look for every video
+STYLE = {"lw": 8.0}
+_BASE = {k: dict(v) for k, v in CAST.items()}
+PALETTE = ["#2E6BE6", "#E8484F", "#16A35A", "#8045D0", "#EE8A1C", "#E0479E", "#0EA5A4", "#D9A21B",
+           "#4F46E5", "#DC2626", "#0891B2", "#65A30D", "#C2410C", "#9333EA", "#DB2777", "#1D4ED8",
+           "#B45309", "#047857", "#BE185D", "#7C3AED"]
+LOOKS = {
+    "leo": ["tuft", "spiky", "headphones", "beanie", "cap"],
+    "max": ["cap", "beanie", "headphones", "spiky"],
+    "mia": ["ponytail", "longhair", "bun", "pigtails", "bow"],
+    "ivy": ["bun", "longhair", "pigtails", "bow", "ponytail"],
+    "sage": ["glasses"],          # the mentor always keeps glasses + beard
+    "rex": ["tie"],               # the boss always keeps his tie
+    "kai": ["curly"],             # Kai always has curly hair
+}
+FIXED = {"sam": ("#22252A", "classic")}   # the classic black stickman never changes
+
+
+def restyle(seed):
+    """Give the cast a new look (colours, hair/hats, line weight, head size) for one video.
+    Names and roles stay the same, so stories still make sense; the same seed gives the same look."""
+    import random
+    global HEAD_R
+    rnd = random.Random(seed)
+    names = ["leo", "mia", "max", "sage", "rex", "ivy", "kai"]
+    cols = rnd.sample(PALETTE, len(names))
+    used = set()
+    for name, col in zip(names, cols):
+        opts = [d for d in LOOKS[name] if d not in used] or LOOKS[name]
+        d = rnd.choice(opts)
+        used.add(d)
+        CAST[name] = dict(_BASE[name], color=col, detail=d)
+    for name, (c, d) in FIXED.items():
+        CAST[name] = dict(_BASE[name], color=c, detail=d)
+    STYLE["lw"] = rnd.choice([6.5, 7.5, 8.0, 9.0])
+    HEAD_R = rnd.choice([42, 46, 50])
+    return {n: (CAST[n]["color"], CAST[n]["detail"]) for n in names}

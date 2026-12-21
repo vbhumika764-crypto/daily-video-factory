@@ -212,7 +212,7 @@ Do NOT reuse these existing titles or their main idea: {json.dumps(recent, ensur
 
 Return ONLY JSON:
 {{
-  "title": "strong curiosity title, 35-60 chars, true to the video. Patterns that work: 'Why Your Brain Does X at 3 AM', 'The Hidden Reason You X', 'What Happens When You Stop X', 'If You Overthink, Watch This', 'You're Not Lazy. You're X.'",
+  "title": "strong curiosity title, 35-60 chars, true to the video. Patterns that work: '7 Signs You Are X', 'Things You Do Because X', 'Why Your Brain Does X at 3 AM', 'The Hidden Reason You X', 'What Happens When You Stop X', 'If You Overthink, Watch This', 'You're Not Lazy. You're X.'",
   "youtube_title": "same or slightly stronger, max 70 chars",
   "thumbnail_text": "2-4 punchy words for the thumbnail, one word in *stars* (e.g. 'STOP *overthinking*')",
   "thumbnail_pose": "pose for Leo on the thumbnail",
@@ -263,6 +263,11 @@ TOPIC: {topic}
   e.g. "Your brain is lying to you at 3 AM." or "Nobody remembers that awkward thing you said."
 - Then a tiny STORY: Leo in one real moment, ONE psychology idea in plain words, one practical takeaway.
 - The last line should loop back to the first line naturally (so the Short replays smoothly).
+- IF THE TOPIC STARTS WITH "QUIZ:" make it an interactive quiz instead: beat 1 asks the question,
+  then 3 options shown with the 'list' layout (items "A ...", "B ...", "C ..."), then ONE beat that says
+  "Pick one... and comment your letter.", then one short beat per answer saying what it means about you
+  (kind, flattering, a little surprising), and a last beat "Comment your letter - I read every one."
+  Title like "What Your Choice Says About You #shorts" or "Which One Are You? #shorts".
 - Calm, warm, honest. No greetings, no 'follow for more' in the narration.
 
 {STYLE_RULES.split('- Structure')[0]}

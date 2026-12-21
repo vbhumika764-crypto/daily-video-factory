@@ -99,11 +99,9 @@ def pose_angles(pose, t):
     return P
 
 
-# outfits that match each role (everyone else stays a plain stick figure)
-OUTFIT = {"kai": "hoodie",      # the curly introvert friend - comfy hoodie
-          "sam": "tee",         # the classic stickman - plain T-shirt
-          "sage": "cardigan",   # the wise mentor - long open cardigan with buttons
-          "rex": "suit"}        # the boss - office jacket, white shirt and tie
+# outfits are switched off: every character is a plain stick figure.
+# (to turn them back on, list e.g. {"kai": "hoodie", "sam": "tee", "sage": "cardigan", "rex": "suit"})
+OUTFIT = {}
 
 
 def _body_path(ctx, L, sleeve, extra):

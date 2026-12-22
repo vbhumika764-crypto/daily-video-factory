@@ -18,7 +18,7 @@ youtube_times_ist: ["05:30", "06:30", "07:30", "08:30", "05:00", "06:00", "07:00
 # ---------------------------------------------------------------- look & sound
 captions: true
 watermark: ""                   # e.g. "Little Life Lessons" (small grey text in the corner)
-end_text: "If this helped, *subscribe* for more."
+end_text: "*Subscribe* for more of how humans really lived."
 music_volume: 0.12
 voice:
   engines: ["edge", "kokoro", "espeak"]      # edge = most human-sounding; kokoro = backup
@@ -37,9 +37,9 @@ youtube:
   mode: "auto"                  # auto = upload to YouTube; manual = download from GitHub
   max_per_day: 8                # all 4 videos + 4 Shorts. Google may refuse some if the daily limit is hit
   privacy: "public"
-  category_id: "22"             # People & Blogs (27 = Education)
+  category_id: "27"             # Education (22 = People & Blogs)
   made_for_kids: false
-  playlist_name: "Life Lessons"
+  playlist_name: "How Humans Really Lived"
 facebook:
   enabled: true
   graph_version: "v23.0"

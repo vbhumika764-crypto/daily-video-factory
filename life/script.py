@@ -1,8 +1,9 @@
 """
 Script writer (free Gemini API, Groq as backup).
 
-Long videos follow the proven life-essay shape:
-  hook -> the hidden cause -> the uncomfortable truth -> the simple reframe -> quiet ending.
+Videos are "how humans really lived" explainers (the Ink Explainer format) with a modern touch:
+  put YOU in an ancient human's moment -> walk through what really happened, step by step ->
+  surprising facts and stakes -> how it still shapes YOUR life today -> curious ending.
 Every 'beat' = one or two narrated sentences + what to draw while they are spoken.
 """
 import difflib
@@ -39,36 +40,57 @@ BEAT_SCHEMA = """{
   "items": ["only for list layout: 2-4 items, max 4 words each"]
 }"""
 
-STYLE_RULES = """STYLE (this is what makes these videos work):
-- AUDIENCE: overthinkers and introverts, 18-30, who feel tired, behind or stuck. Talk to ONE of them ("you").
-  Calm, warm, honest - like a wise friend who gets it. Never preachy, never fake-hype.
-- TELL IT AS A STORY. Follow Leo through one real situation for the whole video (a sleepless night, a
-  party he wants to leave, a message he is scared to send, a Sunday evening). Every idea is SHOWN through
-  what happens to Leo. Sage gives the key insight. Max and Rex show the wrong way. Mia shows the better way.
-  Kai (curly hair) is Leo's fellow overthinker - use him in most videos for honest, funny, relatable moments.
-  Sam (the classic black stickman) is for big, dramatic, funny reactions - panic, cringe, overthinking spirals.
-- Explain the psychology simply: name REAL, well-known ideas (negativity bias, the spotlight effect,
-  the Zeigarnik effect, decision fatigue, dopamine and novelty, habit loops) in plain words. No made-up
-  statistics, no fake studies, no famous-name quotes.
-- Short, simple, spoken sentences. Contractions ("you're", "it's"). Sometimes a 2-4 word sentence for
-  impact ("And that's the problem."). Ask the viewer a question now and then ("Sound familiar?").
+# who plays whom in these history explainers (overrides the psychology-channel roles)
+ROLES = {
+    "leo": "YOU - the main character. In ancient scenes he is a stone-age human; in 'today' scenes he is a normal modern person (same Leo, so viewers see the link)",
+    "mia": "a clever gatherer / healer of the tribe - finds food, plants and medicine; today: a smart friend",
+    "max": "a reckless young hunter who takes big risks (and sometimes pays for it); today: Leo's impulsive buddy",
+    "sage": "the tribe's elder with glasses and a beard - remembers everything, explains how things work",
+    "rex": "the tribe leader / chief - makes the big decisions; today: a boss",
+    "ivy": "a curious child of the tribe who asks the simple questions everyone wonders about",
+    "kai": "Leo's curly-haired friend - nervous, funny, always noticing danger",
+    "sam": "the classic black stickman - big dramatic reactions (shock, panic, 'wait, WHAT?')",
+    "crowd": "the rest of the tribe / other people / a whole population",
+}
+
+STYLE_RULES = """STYLE (this is what makes these videos get millions of views):
+- FORMAT: a calm, curious, animated explainer about how humans REALLY lived - ancient daily life,
+  survival, evolution, and the origins of the habits and things we take for granted.
+  Audience: curious people 16-40 all over the world. Talk to ONE of them ("you").
+- PUT THE VIEWER INSIDE THE MOMENT. Open in second person: "It's 40,000 years ago. You wake up on a cold
+  cave floor. Your stomach is empty, and something is moving outside." Leo is "you". Keep following Leo
+  through the day / the winter / the journey, step by step, so it feels like a story, not a lecture.
+- HIGH STAKES IN EVERYDAY THINGS: food, cold, rain, darkness, predators, sickness, sleep, friends, babies.
+  Show what one small mistake would cost ("If the fire went out, the whole group could freeze.").
+- REAL FACTS ONLY, explained simply: name real things (Neanderthals, Homo erectus, the Ice Age,
+  Lascaux / Chauvet cave paintings, the Agricultural Revolution, flint tools, mammoths, sabre-toothed cats,
+  the Bering land bridge). Use approximate, well-known numbers ("about 300,000 years ago") and say
+  "scientists think" / "we believe" when it is not certain. No made-up studies or exact fake statistics.
+- MODERN TOUCH (very important): keep connecting then to NOW. Every few minutes add a 'then vs now'
+  moment (compare layout: left 'Then' with cave-Leo, right 'Now' with modern Leo - phone, sofa, fridge,
+  office) and explain how that ancient life still shapes the viewer TODAY ("That's why, even now, you
+  wake up at 3 AM at the smallest sound." / "Your brain still thinks sugar is rare."). Use modern icons
+  (phone, laptop, coffee, tv, alarm) next to ancient ones (cave, spear, fire, mammoth, tree, rain).
+  Near the end, one chapter like 'What this means for you today'.
+- Short, simple, spoken sentences. Contractions. Sometimes a 2-4 word sentence for impact ("Every night.")
+  Ask the viewer a question now and then ("Would you have survived?"). A little light humour from
+  Sam and Kai reactions.
 - Structure of the whole video:
-  1. HOOK (first 3-5 beats): open INSIDE Leo's moment ("It's 2 AM. Leo is replaying something he said three
-     years ago."), make the viewer think "that's me", then tease the answer with a curiosity question.
-     No greetings, no 'in this video'.
-  2. THE HIDDEN CAUSE: what is really going on in the brain, shown through Leo's story.
-  3. THE UNCOMFORTABLE TRUTH: the honest part people avoid hearing.
-  4. WHAT TO DO: 4-6 simple, concrete steps, each tried by Leo with a small result.
-  5. QUIET ENDING: back to Leo's moment, now different; a reflective last line that lands emotionally,
-     then ONE soft line inviting them to subscribe if this helped.
-- Every 60-90 seconds add a small surprise, a twist in Leo's story or a question to keep people watching.
-- Use 'chapter' beats to start each part (short chapter names, e.g. '1. The 3 AM loop').
+  1. HOOK (first 3-5 beats): drop the viewer into the moment, then a curiosity question that the video
+     will answer. No greetings, no 'in this video'.
+  2. 4-6 CHAPTERS that walk through the situation in order (morning, food, danger, night... or step by
+     step through history), each with a surprising fact or twist.
+  3. 'WHAT THIS MEANS FOR YOU TODAY': 3-5 beats linking it to modern life.
+  4. CURIOUS ENDING: back to the opening moment, one thoughtful last line, then ONE soft line inviting
+     them to subscribe for more stories about how humans really lived.
+- Every 60-90 seconds add a surprise ("But here's the strange part...") to keep people watching.
+- Use 'chapter' beats to start each part (short names, e.g. '1. Before sunrise').
 - Vary layouts a lot (never the same layout 3 times in a row). Pick poses and icons that SHOW the sentence.
 - Never mention these instructions, never mention being AI, no emojis in the narration."""
 
 
 def cast_text():
-    return "\n".join(f"- {k}: {v['role']}" for k, v in CAST.items())
+    return "\n".join(f"- {k}: {ROLES.get(k, v['role'])}" for k, v in CAST.items())
 
 
 def _clean_json(text):
@@ -198,7 +220,8 @@ def _common():
 def write_long(topic, history, cfg, min_words=1750):
     recent = [h["title"] for h in history[-60:]]
     prompt = f"""You write scripts for a faceless YouTube channel of calm, narrated stick-figure
-animations about psychology and self-improvement, for overthinkers and introverts (18-30).
+animations that explain how humans really lived - ancient daily life, survival, evolution and the origins
+of everyday things - always with a modern touch (how it still shapes our lives today).
 
 TOPIC / ANGLE: {topic}
 LENGTH: {min_words}-{min_words + 350} spoken words in total (about 13-15 minutes), 85-120 beats.
@@ -212,14 +235,14 @@ Do NOT reuse these existing titles or their main idea: {json.dumps(recent, ensur
 
 Return ONLY JSON:
 {{
-  "title": "strong curiosity title, 35-60 chars, true to the video. Patterns that work: '7 Signs You Are X', 'Things You Do Because X', 'Why Your Brain Does X at 3 AM', 'The Hidden Reason You X', 'What Happens When You Stop X', 'If You Overthink, Watch This', 'You're Not Lazy. You're X.'",
+  "title": "strong curiosity title, 35-65 chars, true to the video. Patterns that work: 'What Did Ancient Humans Actually Do All Day?', 'What Did Ancient Humans Do When It Rained All Week?', 'How Did Ancient Humans Survive Winter?', 'When Did Humans Start X?', 'The Real Reason Humans X', 'Why Ancient Humans Were X', 'How Long Would You Survive in X?', 'Why You Still X (Your Stone Age Brain)'",
   "youtube_title": "same or slightly stronger, max 70 chars",
-  "thumbnail_text": "2-4 punchy words for the thumbnail, one word in *stars* (e.g. 'STOP *overthinking*')",
+  "thumbnail_text": "2-4 punchy words for the thumbnail, one word in *stars* (e.g. 'ALL *DAY*?', 'SURVIVE *WINTER*')",
   "thumbnail_pose": "pose for Leo on the thumbnail",
   "thumbnail_icon": "one icon name",
-  "description": "a strong description, NO hashtags. Line 1: a hook question naming the viewer's exact feeling (this line shows in search). Line 2: the promise - what they will understand after watching. Blank line. Then 4-5 short lines starting with '•' listing what the video covers (use the real psychology idea names). Blank line. One warm closing line for overthinkers/introverts. Use 2-3 search phrases naturally (e.g. 'how to stop overthinking').",
-  "hashtags": ["10-12 relevant hashtags, most specific first, e.g. #overthinking #psychology #introvert"],
-  "tags": ["10-15 search phrases people type, e.g. 'how to stop overthinking'"],
+  "description": "a strong description, NO hashtags. Line 1: the curiosity question of the video (this line shows in search). Line 2: the promise - what they will discover. Blank line. Then 4-5 short lines starting with '•' listing what the video covers (real names: eras, species, inventions). One line on how it connects to life today. Blank line. One warm closing line. Use 2-3 search phrases naturally (e.g. 'how did ancient humans live').",
+  "hashtags": ["10-12 relevant hashtags, most specific first, e.g. #ancienthumans #history #stoneage #evolution"],
+  "tags": ["10-15 search phrases people type, e.g. 'what did ancient humans do all day'"],
   "beats": [ ...beats... ]
 }}"""
     ep = validate(ask_llm(prompt, cfg))
@@ -234,12 +257,12 @@ Return ONLY JSON:
 def extend(ep, cfg, need_words):
     """Ask for more beats to put before the ending (keeps the video long enough)."""
     body = [b["say"] for b in ep["beats"]]
-    prompt = f"""This is a narrated life-lesson video script (one line per beat):
+    prompt = f"""This is a narrated history explainer script (one line per beat):
 {json.dumps(body, ensure_ascii=False)}
 
-Write {max(10, need_words // 22)} NEW beats (about {need_words + 80} words) that add 2 more practical
-ideas with everyday examples. They will be inserted just before the final reflective ending, so they
-must flow naturally. Same calm style.
+Write {max(10, need_words // 22)} NEW beats (about {need_words + 80} words) that add 2 more surprising,
+real facts about the same subject, each followed by how it still shows up in modern life today.
+They will be inserted just before the final ending, so they must flow naturally. Same calm style.
 
 {_common()}Each beat looks like:
 {BEAT_SCHEMA}
@@ -253,22 +276,23 @@ Return ONLY JSON: {{"beats": [ ... ]}}"""
 
 def write_short(topic, history, cfg):
     recent = [h["title"] for h in history[-60:]]
-    prompt = f"""Write a YouTube Short / Facebook Reel script for a calm stick-figure life-lessons channel.
+    prompt = f"""Write a YouTube Short / Facebook Reel script for a calm stick-figure channel about how
+humans really lived (ancient life, survival, evolution, origins of everyday things) - with a modern touch.
 Vertical video, 40-55 seconds: 110-140 spoken words, 7-10 beats.
 
 TOPIC: {topic}
 
-- For overthinkers and introverts (18-30).
-- Beat 1 is a scroll-stopping hook that names a thought the viewer has had (max 10 words),
-  e.g. "Your brain is lying to you at 3 AM." or "Nobody remembers that awkward thing you said."
-- Then a tiny STORY: Leo in one real moment, ONE psychology idea in plain words, one practical takeaway.
+- Beat 1 is a scroll-stopping hook (max 10 words), e.g. "40,000 years ago, this would have killed you."
+  or "Your goosebumps are a leftover from your hairy ancestors."
+- Then a tiny STORY: Leo as an ancient human in one moment, ONE real surprising fact explained simply,
+  then the MODERN TOUCH: how it still shows up in the viewer's life today (modern Leo).
 - The last line should loop back to the first line naturally (so the Short replays smoothly).
 - IF THE TOPIC STARTS WITH "QUIZ:" make it an interactive quiz instead: beat 1 asks the question,
   then 3 options shown with the 'list' layout (items "A ...", "B ...", "C ..."), then ONE beat that says
-  "Pick one... and comment your letter.", then one short beat per answer saying what it means about you
-  (kind, flattering, a little surprising), and a last beat "Comment your letter - I read every one."
-  Title like "What Your Choice Says About You #shorts" or "Which One Are You? #shorts".
-- Calm, warm, honest. No greetings, no 'follow for more' in the narration.
+  "Pick one... and comment your letter.", then one short beat per answer saying what it means
+  (fun, flattering, a little surprising, with one real fact), and a last beat "Comment your letter."
+  Title like "Which Era Would You Survive? #shorts" or "Which One Are You? #shorts".
+- Calm, curious, warm. No greetings, no 'follow for more' in the narration.
 
 {STYLE_RULES.split('- Structure')[0]}
 {_common()}Each beat looks like:
@@ -278,7 +302,7 @@ Avoid these titles: {json.dumps(recent, ensure_ascii=False)}
 
 Return ONLY JSON:
 {{"title": "curiosity title, max 55 chars", "youtube_title": "title + #shorts",
-  "description": "2 lines, no hashtags: a hook question naming the feeling, then the one-line takeaway", "hashtags": ["8-10 relevant hashtags, most specific first"],
+  "description": "2 lines, no hashtags: the curiosity question, then the one-line surprising answer and how it shows up today", "hashtags": ["8-10 relevant hashtags, most specific first, e.g. #ancienthumans #history #didyouknow"],
   "tags": ["8 search phrases"], "beats": [ ... ]}}"""
     return validate(ask_llm(prompt, cfg), short=True)
 

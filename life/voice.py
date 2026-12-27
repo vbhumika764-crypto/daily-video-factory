@@ -38,6 +38,12 @@ _SAY_AS = [
     (re.compile(r"\b(have|has|had|I've|you've|we've|they've|already|just|once|was|were|been|being) read\b", re.I),
      r"\1 red"),
     (re.compile(r"\bread (it|that|this|them) (yesterday|last|once|before|already)\b", re.I), r"red \1 \2"),
+    # short forms a voice reads letter by letter or wrongly
+    (re.compile(r"\bvs\.?(?=\s)", re.I), "versus"), (re.compile(r"\be\.g\.,?", re.I), "for example,"),
+    (re.compile(r"\bi\.e\.,?", re.I), "that is,"), (re.compile(r"\betc\.?", re.I), "and so on"),
+    (re.compile(r"\bDr\.(?=\s)"), "Doctor"), (re.compile(r"\bapprox\.?(?=\s)", re.I), "about"),
+    (re.compile(r"(\d)\s*%"), r"\1 percent"), (re.compile(r"\s*&\s*"), " and "),
+    (re.compile(r"\s*[—–]\s*"), ", "),
 ]
 
 

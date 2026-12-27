@@ -1,0 +1,103 @@
+--- a/life/voice.py
++++ b/life/voice.py
+@@ -40,0 +41,6 @@
++    # short forms a voice reads letter by letter or wrongly
++    (re.compile(r"\bvs\.?(?=\s)", re.I), "versus"), (re.compile(r"\be\.g\.,?", re.I), "for example,"),
++    (re.compile(r"\bi\.e\.,?", re.I), "that is,"), (re.compile(r"\betc\.?", re.I), "and so on"),
++    (re.compile(r"\bDr\.(?=\s)"), "Doctor"), (re.compile(r"\bapprox\.?(?=\s)", re.I), "about"),
++    (re.compile(r"(\d)\s*%"), r"\1 percent"), (re.compile(r"\s*&\s*"), " and "),
++    (re.compile(r"\s*[—–]\s*"), ", "),
+--- a/life/script.py
++++ b/life/script.py
+@@ -77,0 +78,5 @@
++- SOUND HUMAN, NOT AI. Never use these give-away phrases: "in this video", "let's dive in", "dive deep",
++  "delve", "buckle up", "here's the thing", "game-changer", "unlock", "unleash", "journey", "tapestry",
++  "testament to", "in today's fast-paced world", "it's important to note", "the secret sauce", "fascinating",
++  "mind-blowing", "let's explore", "embark", "realm", "navigate the", "ever wondered". No long dashes.
++  Talk like a real person telling a friend: plain words, a little humour, sometimes an unfinished thought.
+@@ -215,0 +221,76 @@
++# ------------------------------------------------------------------ "sounds like AI" guards
++_AI_SWAPS = [
++    (r"\bin this video,?\s*(we('ll| will)?|I('ll| will)?)?\s*", ""), (r"\blet'?s dive (right )?in\b[.!]?\s*", ""),
++    (r"\b(let'?s )?dive deep(er)? into\b", "look at"), (r"\bdelv(e|es|ed|ing) into\b", "look at"),
++    (r"\bbuckle up\b[,.!]?\s*", ""), (r"\bhere'?s the thing[:,]?\s*", ""), (r"\bgame[- ]changer\b", "big help"),
++    (r"\bunlock(s|ed|ing)?\b", r"open\1"), (r"\bunleash(es|ed|ing)?\b", r"use"), (r"\btapestry\b", "mix"),
++    (r"\b(is|are|was|stands as) a testament to\b", r"\1 proof of"), (r"\bin today'?s fast[- ]paced world,?\s*", "these days, "),
++    (r"\bit'?s (important|worth) (to note|noting) that\s*", ""), (r"\bthe secret sauce\b", "the trick"),
++    (r"\bmind[- ]blowing\b", "surprising"), (r"\blet'?s explore\b", "let's look at"), (r"\bembark(s|ed)? on\b", "start"),
++    (r"\b(in|within) the realm of\b", "in"), (r"\bever wondered\b", "ever asked yourself"),
++    (r"\s*[—–]\s*", ", "),
++]
++_DESC_DROP = re.compile(r"^.*\b(thanks? (you )?for watching|subscribe|like and share|hit the bell)\b.*$", re.I | re.M)
++
++
++def _scrub(text):
++    for pat, rep in _AI_SWAPS:
++        text = re.sub(pat, rep, text, flags=re.I)
++    text = re.sub(r"\s{2,}", " ", text).strip().lstrip(":;,.- ").strip()
++    return text[:1].upper() + text[1:] if text else text
++
++
++def _scrub_title(t):
++    t = re.sub(r"\b(in this video,?|let'?s dive (right )?in|buckle up|here'?s the thing)[:.!,]?\s*", "", t, flags=re.I)
++    t = re.sub(r"\s*[—–]\s*", " - ", t)
++    t = re.sub(r"\s{2,}", " ", t).strip().lstrip(":;,.- ").strip()
++    return t[:1].upper() + t[1:] if t else t
++
++
++def scrub_episode(ep):
++    """Remove the phrases that make a script sound machine-written (narration, titles, description)."""
++    for b in ep["beats"]:
++        b["say"] = _scrub(b["say"])
++    for k in ("title", "youtube_title"):
++        if ep.get(k):
++            ep[k] = _scrub_title(ep[k])
++    d = ep.get("description", "")
++    d = re.sub(r"^\s*(in this video,?\s*(we|I)?\s*(explore|look at|cover)?|discover)\s*", "", d, flags=re.I)
++    d = _DESC_DROP.sub("", d)
++    lines = [_scrub(x) if x.strip() else "" for x in d.split("\n")]
++    ep["description"] = re.sub(r"\n{3,}", "\n\n", "\n".join(lines)).strip()
++    return ep
++
++
++def polish(ep, cfg):
++    """Second read by the AI as a picky viewer: wrong facts, words a voice may say wrongly,
++    lines that sound machine-written. Only changes the lines it fixes; on any error the script stays as it was."""
++    lines = [{"i": i, "say": b["say"]} for i, b in enumerate(ep["beats"])]
++    prompt = f"""You are a strict editor for a narrated stick-figure YouTube video. Read the narration below as a
++picky viewer who will comment if anything sounds wrong. Find and fix ONLY lines with one of these problems:
++1. A fact that is wrong, made up or stated too confidently (fix it or soften it: "studies suggest...").
++2. A word a text-to-speech voice may say wrongly: words spelled the same but said two ways (lead the metal,
++   read in the past tense, wind, tear, wound, bow, close, live, minute, desert, record, present, object),
++   unusual names, abbreviations (vs, etc, e.g., Dr) or symbols. Rewrite with a simpler word.
++3. A line that sounds machine-written or cheesy (in this video, let's dive in, delve, unlock, journey,
++   game-changer, fascinating, ever wondered...). Rewrite it the way a real person would say it.
++Keep each fixed line about the same length and meaning. Do not touch lines that are fine.
++
++TITLE: {ep.get("title", "")}
++NARRATION: {json.dumps(lines, ensure_ascii=False)}
++
++Return ONLY JSON: {{"fixes": [{{"i": line number, "say": "fixed line", "why": "fact|voice|ai"}}]}}"""
++    try:
++        res = ask_llm(prompt, cfg)
++        n = 0
++        for f in (res.get("fixes") or [])[:40]:
++            i, say = f.get("i"), str(f.get("say", "")).strip()
++            if isinstance(i, int) and 0 <= i < len(ep["beats"]) and 3 <= len(say.split()) <= 60:
++                ep["beats"][i]["say"] = say
++                n += 1
++        print(f"   editor pass: fixed {n} lines")
++    except Exception as e:
++        print(f"   editor pass skipped: {str(e)[:120]}")
++    return ep
++
++
+@@ -253 +334 @@
+-  "description": "NO hashtags. Line 1: the relatable problem as a question (shows in search). Line 2: the promise - what they will learn. Blank line. Then 4-5 short lines starting with '•' listing the reasons / steps covered. Blank line. One warm closing line. Use 2-3 search phrases naturally (e.g. 'how to stop procrastinating').",
++  "description": "NO hashtags. Never start with 'In this video' or 'Discover', never say 'thanks for watching' or 'subscribe' (added later). Line 1: the relatable problem as a question (shows in search). Line 2: the promise - what they will learn. Blank line. Then 4-5 short lines starting with '•' listing the reasons / steps covered. Blank line. One warm closing line. Use 2-3 search phrases naturally (e.g. 'how to stop procrastinating').",
+@@ -349 +430 @@
+-            return ep
++            break
+@@ -352 +433 @@
+-    return last
++    return scrub_episode(polish(last, cfg))

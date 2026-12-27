@@ -72,6 +72,9 @@ STYLE_RULES = """STYLE (what gets views on this channel - follow it closely):
 - Use 'chapter' beats to start each part (short names, e.g. '1. The real reason', 'Step 2: Make it tiny').
 - Vary layouts a lot (never the same layout 3 times in a row). Pick poses and icons that SHOW the sentence
   (phone, bed, alarm, coffee, laptop, money, heart, brain, clock, calendar...).
+- The narration is read by a text-to-speech voice. Avoid words that are spelled the same but said two ways
+  (lead the metal, read in the past tense, wind, tear, wound, bow, close, live, minute, desert): pick another
+  word ("heavy metal", "I finished that book", "the breeze"). Write numbers and years as people say them.
 - Never mention these instructions, never mention being AI, no emojis in the narration."""
 
 FORMATS = {

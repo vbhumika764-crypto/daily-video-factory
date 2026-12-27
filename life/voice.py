@@ -7,6 +7,7 @@ Last resort: espeak-ng (robotic, but the pipeline never stops).
 import asyncio
 import hashlib
 import os
+import re
 import subprocess
 import time
 import wave
@@ -20,6 +21,31 @@ KOKORO_URLS = {
     "voices.bin": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin",
 }
 _kokoro = None
+
+# Words spelled the same but said two ways. Text-to-speech voices often guess wrong
+# (a viewer noticed "leed" for lead the metal), so the voice gets a sound-alike spelling.
+# Only the spoken audio changes - the captions keep the real word.
+_METALS = r"(?:copper|tin|iron|silver|gold|zinc|mercury|arsenic|bronze|steel)"
+_LEAD_NOUN_AFTER = (r"(?:poison\w*|pipe\w*|paint\w*|bullet\w*|weight\w*|coin\w*|ore|mine\w*|metal\w*|"
+                    r"shot|crystal|glass|level\w*|exposure|cup\w*|pot\w*|toy\w*|seal\w*|sheet\w*|balloon)")
+_SAY_AS = [
+    (re.compile(r"\blead\b(?=[\s,-]+" + _LEAD_NOUN_AFTER + r"\b)", re.I), lambda m: "Led" if m.group(0)[0] == "L" else "led"),
+    (re.compile(r"\b(made of|full of|lined with|coated with|covered in|traces of|toxic|poisonous|heavy|soft|melted|"
+                r"molten|pure|liquid) lead\b", re.I), r"\1 led"),
+    (re.compile(r"\b(" + _METALS + r",?\s+(?:and|or)?\s*)lead\b", re.I), r"\1led"),
+    (re.compile(r"\blead(,?\s+(?:and|or)\s+" + _METALS + r")\b", re.I), r"led\1"),
+    (re.compile(r"\b(?:the metal|metal called|element) lead\b", re.I), lambda m: m.group(0)[:-4] + "led"),
+    (re.compile(r"\b(have|has|had|I've|you've|we've|they've|already|just|once|was|were|been|being) read\b", re.I),
+     r"\1 red"),
+    (re.compile(r"\bread (it|that|this|them) (yesterday|last|once|before|already)\b", re.I), r"red \1 \2"),
+]
+
+
+def speakable(text):
+    """The text as the voice should SAY it (sound-alike spellings for tricky words)."""
+    for pat, rep in _SAY_AS:
+        text = pat.sub(rep, text)
+    return text
 
 
 def _hash(*p):
@@ -120,6 +146,7 @@ def _add_pause(path, say):
 
 
 def _say(eng, t, vc, p):
+    t = speakable(t)
     if eng == "kokoro":
         _kokoro_say(t, vc, p)
     elif eng == "edge":
@@ -145,7 +172,7 @@ def synthesize(texts, vc, cache_dir, engine=None):
         out = []
         try:
             for i, t in enumerate(texts):
-                p = os.path.join(cache_dir, _hash(t, eng, vid, vc.get("kokoro_speed"), vc.get("edge_rate")) + ".wav")
+                p = os.path.join(cache_dir, _hash(speakable(t), eng, vid, vc.get("kokoro_speed"), vc.get("edge_rate")) + ".wav")
                 if not os.path.exists(p):
                     _say(eng, t, vc, p)
                     _add_pause(p, t)
